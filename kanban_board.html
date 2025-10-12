@@ -110,17 +110,6 @@
       background-color: var(--color-gray-300);
     }
 
-    #help-btn {
-      position: absolute;
-      top: 0;
-      background-color: var(--color-gray-200);
-      color: var(--color-gray-800);
-    }
-
-    #help-btn:hover {
-      background-color: var(--color-gray-300);
-    }
-
     #add-card-btn {
       position: absolute;
       top: 0;
@@ -533,14 +522,6 @@
             stroke="currentColor" stroke-width="2" />
         </svg>
       </button>
-      <button id="help-btn" class="btn-base">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" />
-          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round" />
-          <path d="M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </button>
       <button id="add-card-btn" class="btn-base">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
           <path fill-rule="evenodd"
@@ -574,6 +555,14 @@
         <label for="app-title-input" class="modal-input">App Title</label>
         <input type="text" id="app-title-input" placeholder="Enter new title">
       </div>
+      <div style="margin-bottom: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-gray-300);">
+        <label class="modal-input">Data Management</label>
+        <div style="display: flex; gap: 0.5rem;">
+          <button id="export-btn" class="btn btn-secondary" style="flex: 1;">Export Board</button>
+          <button id="import-btn" class="btn btn-secondary" style="flex: 1;">Import Board</button>
+          <input type="file" id="import-file-input" accept=".json" style="display: none;">
+        </div>
+      </div>
       <div class="modal-buttons">
         <button id="cancel-settings" class="btn btn-secondary">Cancel</button>
         <button id="save-settings" class="btn btn-primary">Save</button>
@@ -581,72 +570,15 @@
     </div>
   </div>
 
-  <!-- Help Modal -->
-  <div id="help-modal" class="modal hidden">
-    <div class="modal-content" style="max-width: 46.08rem; position: relative;">
-      <button id="close-help"
-        style="position: absolute; top: 1rem; right: 1rem; width: 2rem; height: 2rem; background: var(--color-gray-200); border: none; border-radius: var(--radius-md); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background-color var(--transition-fast);"
-        onmouseover="this.style.backgroundColor='var(--color-gray-300)'"
-        onmouseout="this.style.backgroundColor='var(--color-gray-200)'">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </button>
-      <h2 style="font-size: 1.05rem;">Help</h2>
-      <div style="text-align: left; line-height: 1.6; font-size: 0.8rem;">
-        <p style="margin: 0 0 1rem 0; color: var(--color-gray-600); font-style: italic;">This Kanban board stores all
-          notes and settings in your browser's local storage. Your data will be lost if you clear your browser's storage
-          or use private browsing mode.</p>
-
-        <h3 style="color: var(--color-gray-800); font-size: 0.9rem; margin: 1rem 0 0.5rem 0;">Using cards</h3>
-        <ul style="margin: 0 0 0.75rem 0; padding-left: 1.2rem;">
-          <li style="margin-bottom: 0.5rem;"><strong>Create a card</strong>
-            <ul style="margin: 0.25rem 0 0 0; padding-left: 1rem;">
-              <li>Click the green <strong>+</strong> button in the top right corner</li>
-              <li>A new card will be added to the first column and automatically open for editing</li>
-            </ul>
-          </li>
-          <li style="margin-bottom: 0.5rem;"><strong>Edit a card</strong>
-            <ul style="margin: 0.25rem 0 0 0; padding-left: 1rem;">
-              <li>Click on any card content to start editing</li>
-              <li>When done, press <strong>Ctrl+Enter</strong> (or <strong>Cmd+Enter</strong> on Mac) to save, or click
-                outside the card</li>
-              <li><strong>Formatting:</strong> Cards support **bold**, _italic_, `code`, links, and checkboxes (- [ ] or
-                - [x])</li>
-            </ul>
-          </li>
-          <li style="margin-bottom: 0.5rem;"><strong>Delete a card</strong>
-            <ul style="margin: 0.25rem 0 0 0; padding-left: 1rem;">
-              <li>Hover over a card and click the red <strong>×</strong> button that appears in the top-right corner
-              </li>
-              <li>Confirm deletion in the popup</li>
-            </ul>
-          </li>
-          <li style="margin-bottom: 0.5rem;"><strong>Move a card</strong>
-            <ul style="margin: 0.25rem 0 0 0; padding-left: 1rem;">
-              <li>Click and drag a card by its blue handle (left edge) to move it between columns or reorder within a
-                column</li>
-            </ul>
-          </li>
-        </ul>
-
-        <h3 style="color: var(--color-gray-800); font-size: 0.9rem; margin: 1rem 0 0.5rem 0;">Reorder cards within a
-          column</h3>
-        <p style="margin: 0 0 0.75rem 0;">Drag a card by its blue handle up or down within the same column to change its
-          position. Drop it above or below other cards to reorder them.</p>
-
-        <h3 style="color: var(--color-gray-800); font-size: 0.9rem; margin: 1rem 0 0.5rem 0;">Collapse a column</h3>
-        <p style="margin: 0 0 0.75rem 0;">Click the arrow button (▼) in any column header to collapse/expand that
-          column. Collapsed columns show only the title vertically.</p>
-
-        <h3 style="color: var(--color-gray-800); font-size: 0.9rem; margin: 1rem 0 0.5rem 0;">Edit column title</h3>
-        <p style="margin: 0 0 0.75rem 0;">Click on any column title to edit it directly. Press <strong>Enter</strong>
-          when done to save the new title.</p>
-
-        <h3 style="color: var(--color-gray-800); font-size: 0.9rem; margin: 1rem 0 0.5rem 0;">Edit app title</h3>
-        <p style="margin: 0 0 0.75rem 0;">Click the settings button (gear icon) in the top left corner to change the
-          application title displayed at the top of the page.</p>
+  <!-- Import Warning Modal -->
+  <div id="import-warning-modal" class="modal hidden">
+    <div class="modal-content">
+      <h2>Import Board?</h2>
+      <p>Importing will replace your current board with the data from the file. This action cannot be undone. Are you
+        sure you want to continue?</p>
+      <div class="modal-buttons">
+        <button id="cancel-import" class="btn btn-secondary">Cancel</button>
+        <button id="confirm-import" class="btn btn-danger">Import</button>
       </div>
     </div>
   </div>
@@ -666,18 +598,22 @@
       const appTitleElement = document.getElementById('app-title');
       const addCardBtn = document.getElementById('add-card-btn');
       const settingsBtn = document.getElementById('settings-btn');
-      const helpBtn = document.getElementById('help-btn');
       const settingsModal = document.getElementById('settings-modal');
-      const helpModal = document.getElementById('help-modal');
       const appTitleInput = document.getElementById('app-title-input');
       const saveSettingsBtn = document.getElementById('save-settings');
       const cancelSettingsBtn = document.getElementById('cancel-settings');
-      const closeHelpBtn = document.getElementById('close-help');
       const deleteModal = document.getElementById('delete-modal');
       const confirmDeleteBtn = document.getElementById('confirm-delete');
       const cancelDeleteBtn = document.getElementById('cancel-delete');
+      const importWarningModal = document.getElementById('import-warning-modal');
+      const confirmImportBtn = document.getElementById('confirm-import');
+      const cancelImportBtn = document.getElementById('cancel-import');
+      const exportBtn = document.getElementById('export-btn');
+      const importBtn = document.getElementById('import-btn');
+      const importFileInput = document.getElementById('import-file-input');
       let cardToDeleteId = null;
       let draggedCardData = null;
+      let pendingImportData = null;
 
       // --- DYNAMIC WIDTH CALCULATION FUNCTIONS ---
       const calculateColumnWidths = () => {
@@ -724,27 +660,25 @@
       };
 
       const positionHeaderButtons = () => {
-        const helpBtn = document.getElementById('help-btn');
+        if (!board.columns || board.columns.length === 0) return;
+
         const settingsBtn = document.getElementById('settings-btn');
         const addCardBtn = document.getElementById('add-card-btn');
         const firstColumn = document.getElementById(board.columns[0].id);
         const lastColumn = document.getElementById(board.columns[board.columns.length - 1].id);
         const header = document.querySelector('header');
 
-        if (firstColumn && lastColumn && helpBtn && settingsBtn && addCardBtn && header) {
+        if (firstColumn && lastColumn && settingsBtn && addCardBtn && header) {
           setTimeout(() => {
             const headerRect = header.getBoundingClientRect();
             const firstColumnRect = firstColumn.getBoundingClientRect();
             const lastColumnRect = lastColumn.getBoundingClientRect();
 
-            // Help button aligns with left edge of leftmost column
-            const helpLeft = firstColumnRect.left - headerRect.left;
-            // Settings button is 60px to the right of help button
-            const settingsLeft = helpLeft + 60;
+            // Settings button aligns with left edge of leftmost column
+            const settingsLeft = firstColumnRect.left - headerRect.left;
             // Add card button aligns with right edge of rightmost column
             const addCardRight = headerRect.right - lastColumnRect.right;
 
-            helpBtn.style.left = `${helpLeft}px`;
             settingsBtn.style.left = `${settingsLeft}px`;
             addCardBtn.style.right = `${addCardRight}px`;
             addCardBtn.style.left = 'auto';
@@ -798,6 +732,72 @@
             appTitleElement.textContent = appState.title;
           }
         }
+      };
+
+      // --- EXPORT/IMPORT FUNCTIONS ---
+      const exportToJSON = () => {
+        const appState = {
+          title: appTitleElement.textContent,
+          board: board,
+          exportDate: new Date().toISOString(),
+          version: '1.0'
+        };
+
+        const dataStr = JSON.stringify(appState, null, 2);
+        const dataBlob = new Blob([dataStr], { type: 'application/json' });
+
+        const url = URL.createObjectURL(dataBlob);
+        const link = document.createElement('a');
+        link.href = url;
+        const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
+        link.download = `kanban-board-${timestamp}.json`;
+        link.click();
+
+        URL.revokeObjectURL(url);
+      };
+
+      const importFromJSON = (file) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const importedState = JSON.parse(e.target.result);
+
+            // Validate structure
+            if (importedState.board && importedState.board.columns && Array.isArray(importedState.board.columns)) {
+              pendingImportData = importedState;
+              importWarningModal.classList.remove('hidden');
+            } else {
+              alert('Invalid file format: Missing required board structure');
+            }
+          } catch (error) {
+            alert('Error reading file: Invalid JSON format');
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      const applyImport = () => {
+        if (!pendingImportData) return;
+
+        board = pendingImportData.board;
+
+        // Ensure all columns have isCollapsed property
+        board.columns.forEach(column => {
+          if (typeof column.isCollapsed === 'undefined') {
+            column.isCollapsed = false;
+          }
+        });
+
+        if (pendingImportData.title) {
+          appTitleElement.textContent = pendingImportData.title;
+        }
+
+        saveToLocalStorage();
+        renderBoard();
+
+        pendingImportData = null;
+        importWarningModal.classList.add('hidden');
+        settingsModal.classList.add('hidden');
       };
 
       const handleCheckboxToggle = (e) => {
@@ -1287,10 +1287,6 @@
         appTitleInput.value = appTitleElement.textContent;
       });
 
-      helpBtn.addEventListener('click', () => {
-        helpModal.classList.remove('hidden');
-      });
-
       saveSettingsBtn.addEventListener('click', () => {
         const newTitle = appTitleInput.value.trim();
         if (newTitle) {
@@ -1304,8 +1300,30 @@
         settingsModal.classList.add('hidden');
       });
 
-      closeHelpBtn.addEventListener('click', () => {
-        helpModal.classList.add('hidden');
+      exportBtn.addEventListener('click', () => {
+        exportToJSON();
+      });
+
+      importBtn.addEventListener('click', () => {
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          importFromJSON(file);
+        }
+        // Reset input so the same file can be selected again
+        e.target.value = '';
+      });
+
+      confirmImportBtn.addEventListener('click', () => {
+        applyImport();
+      });
+
+      cancelImportBtn.addEventListener('click', () => {
+        pendingImportData = null;
+        importWarningModal.classList.add('hidden');
       });
 
       window.addEventListener('resize', handleResize);

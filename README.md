@@ -1,93 +1,152 @@
-# kanban_board
+# Kanban Board
 
+A lightweight, browser-based Kanban board application for organizing tasks and workflows. All data is stored locally in your browser.
 
+## Features
+
+- Drag-and-drop card management
+- Multiple columns with collapsible views
+- Rich text formatting support (bold, italic, code, links)
+- Interactive checkboxes for task lists
+- Customizable board and column titles
+- Export/import functionality for backups and sharing
+- Fully responsive design
+
+## Data storage
+
+This Kanban board stores all notes and settings in your browser's local storage. Your data will be lost if you clear your browser's storage or use private browsing mode. Use the export feature to create backups.
 
 ## Getting started
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Simply open the `kanban_board.html` file in your web browser. The board will load with four default columns: To Do, In Progress, Review, and Done.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Using cards
 
-## Add your files
+### Create a card
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+1. Click the green **+** button in the top right corner
+2. A new card will be added to the first column
+3. Click on the card to start editing
 
-```
-cd existing_repo
-git remote add origin https://gitlab.com/russelldickenson/kanban_board.git
-git branch -M main
-git push -uf origin main
-```
+### Edit a card
 
-## Integrate with your tools
+1. Click on any card content to start editing
+2. When done, press **Ctrl+Enter** (or **Cmd+Enter** on Mac) to save, or click outside the card
+3. **Formatting options:**
+   - `**bold**` for **bold** text
+   - `_italic_` for _italic_ text
+   - `` `code` `` for `code` formatting
+   - URLs are automatically converted to clickable links
+   - `- [ ]` for unchecked checkboxes
+   - `- [x]` for checked checkboxes
 
-- [ ] [Set up project integrations](https://gitlab.com/russelldickenson/kanban_board/-/settings/integrations)
+### Delete a card
 
-## Collaborate with your team
+1. Hover over a card
+2. Click the red **×** button that appears in the top-right corner
+3. Confirm deletion in the popup dialog
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### Move a card
 
-## Test and Deploy
+Click and drag a card by its blue handle (left edge) to move it between columns or reorder within a column.
 
-Use the built-in continuous integration in GitLab.
+## Working with columns
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+### Reorder cards within a column
 
-***
+Drag a card by its blue handle up or down within the same column to change its position. Drop it above or below other cards to reorder them.
 
-# Editing this README
+### Collapse a column
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Click the arrow button (▼) in any column header to collapse/expand that column. Collapsed columns show only the title vertically, saving screen space.
 
-## Suggestions for a good README
+### Edit column title
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+1. Click on any column title to edit it directly
+2. Type your new title
+3. Press **Enter** to save the new title
 
-## Name
-Choose a self-explaining name for your project.
+## Settings
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Click the settings button (gear icon) in the top left corner to access application settings.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### Edit app title
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+In the Settings modal, you can change the application title displayed at the top of the page.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### Export board
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+In the Settings modal, click **Export board** to download your current board as a JSON file. The file will include:
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+- All columns and cards
+- Board title
+- Export timestamp
+- Version information
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+The exported file is named with a timestamp (e.g., `kanban-board-2025-10-13T14-30-45.json`) for easy organization.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+**Use cases for exporting:**
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+- Creating backups of your board
+- Transferring boards between browsers or devices
+- Sharing board templates with others
+- Archiving completed projects
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### Import board
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+In the Settings modal, click **Import board** to restore a board from a previously exported JSON file.
 
-## License
-For open source projects, say how it is licensed.
+**Important:** Importing will replace your current board with the data from the file. This action cannot be undone. You will be prompted to confirm before the import proceeds.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+**Steps:**
+
+1. Click **Import board**
+2. Select a JSON file exported from this application
+3. Review the warning message
+4. Click **Import** to confirm and load the board
+
+The application validates the imported file to ensure it has the correct structure. If the file is invalid, you'll receive an error message.
+
+## Technical details
+
+- **Storage key:** `kb_7f3a9c2e1d`
+- **Storage format:** JSON
+- **Browser compatibility:** Modern browsers with localStorage support
+- **No server required:** Fully client-side application
+
+## Tips
+
+- **Regular backups:** Export your board regularly to prevent data loss
+- **Multiple boards:** You can use different exported JSON files as templates for different projects
+- **Formatting:** Use checkboxes for task lists and track progress directly on cards
+- **Organization:** Collapse columns you're not actively working on to focus on current tasks
+
+## Changelog
+
+1.0.1 - Export and import feature added.
+
+1.0.0 - Initial release.
+
+## Troubleshooting
+
+### My data disappeared
+
+- Check if you're using private/incognito mode (data isn't persisted)
+- Check if browser storage was recently cleared
+- Restore from a previously exported backup file
+
+### Import isn't working
+
+- Ensure the file is in JSON format and was exported from this application
+- Check that the file isn't corrupted or manually edited incorrectly
+- Try exporting your current board first to see the expected format
+
+### Cards or columns aren't displaying correctly
+
+- Try refreshing the page
+- Check browser console for any JavaScript errors
+- Ensure you're using a modern, updated browser
+
+## Privacy
+
+All data remains on your device. Nothing is sent to external servers. The application runs entirely in your browser.
