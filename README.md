@@ -24,9 +24,9 @@ Simply open the `kanban_board.html` file in your web browser. The board will loa
 
 ### Create a card
 
-1. Click the green **+** button in the top right corner
+1. Press **Ctrl+`.`** (or **Cmd+`.`** on Mac) or click the green **+** button in the top right corner
 2. A new card will be added to the first column
-3. Click on the card to start editing
+3. Start editing
 
 ### Edit a card
 
@@ -122,6 +122,9 @@ The application validates the imported file to ensure it has the correct structu
 - **Organization:** Collapse columns you're not actively working on to focus on current tasks
 
 ## Changelog
+
+1.0.2 - Added keyboard shortcut:
+        - `Command/Control`+`.` - New card
 
 1.0.1 - Export and import feature added.
 
