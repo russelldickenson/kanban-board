@@ -66,17 +66,18 @@ Click the arrow button (▼) in any column header to collapse/expand that column
 2. Type your new title
 3. Press **Enter** to save the new title
 
+## Change board's title
+
+To change the board's title, select it and enter the new title. The new title is saved immediately.
+
 ## Settings
 
-Click the settings button (gear icon) in the top left corner to access application settings.
-
-### Edit app title
-
-In the Settings modal, you can change the application title displayed at the top of the page.
+Click the settings button (gear icon) in the top left corner to access the application settings.
 
 ### Export board
 
-In the Settings modal, click **Export board** to download your current board as a JSON file. The file will include:
+In the Settings modal, click **Export board** to download your current board as a JSON file. The
+file includes:
 
 - All columns and cards
 - Board title
@@ -96,7 +97,8 @@ The exported file is named with a timestamp (e.g., `kanban-board-2025-10-13T14-3
 
 In the Settings modal, click **Import board** to restore a board from a previously exported JSON file.
 
-**Important:** Importing will replace your current board with the data from the file. This action cannot be undone. You will be prompted to confirm before the import proceeds.
+**Important:** Importing will replace your current board with the data from the file. This action
+cannot be undone. You will be prompted to confirm before the import proceeds.
 
 **Steps:**
 
@@ -123,12 +125,18 @@ The application validates the imported file to ensure it has the correct structu
 
 ## Changelog
 
-1.0.2 - Added keyboard shortcut:
-        - `Command/Control`+`.` - New card
+1.0.3
+- Added option to directly edit the board's title (previously required going into Settings).
 
-1.0.1 - Export and import feature added.
+1.0.2
+- Added keyboard shortcut:
+  - `Command/Control`+`.` - New card
 
-1.0.0 - Initial release.
+1.0.1
+- Added export and import feature.
+
+1.0.0
+- Initial release.
 
 ## Troubleshooting
 

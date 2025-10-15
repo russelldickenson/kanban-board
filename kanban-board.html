@@ -75,6 +75,9 @@
       margin-bottom: var(--spacing-2xl);
       width: 100%;
       padding-top: var(--spacing-md);
+      display: flex;
+      justify-content: center;
+      align-items: center;
     }
 
     #app-title {
@@ -83,6 +86,22 @@
       color: var(--color-gray-800);
       text-align: center;
       margin: 0;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background-color var(--transition-fast);
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      resize: none;
+      overflow: hidden;
+      padding: 8px;
+      width: auto;
+      max-width: 100%;
+    }
+
+    #app-title:hover {
+      background-color: var(--color-gray-200);
     }
 
     .btn-base {
@@ -107,17 +126,6 @@
     }
 
     #settings-btn:hover {
-      background-color: var(--color-gray-300);
-    }
-
-    #help-btn {
-      position: absolute;
-      top: 0;
-      background-color: var(--color-gray-200);
-      color: var(--color-gray-800);
-    }
-
-    #help-btn:hover {
       background-color: var(--color-gray-300);
     }
 
@@ -361,21 +369,6 @@
       font-size: var(--font-sm);
     }
 
-    .modal input {
-      width: 100%;
-      padding: var(--spacing-md) 0.75rem;
-      border: 1px solid var(--color-gray-300);
-      border-radius: var(--radius-md);
-      font-size: var(--font-sm);
-      outline: none;
-      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-    }
-
-    .modal input:focus {
-      border-color: var(--color-primary-blue);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-    }
-
     .btn {
       padding: var(--spacing-md) var(--spacing-lg);
       border-radius: var(--radius-md);
@@ -401,18 +394,6 @@
 
     .btn-danger:hover {
       background-color: var(--color-danger-dark);
-    }
-
-    .btn-primary {
-      color: var(--color-white);
-      background-color: var(--color-primary-blue-hover);
-      font-size: var(--font-sm);
-      font-weight: 400;
-      padding: var(--spacing-sm) 0.75rem;
-    }
-
-    .btn-primary:hover {
-      background-color: var(--color-primary-blue-dark);
     }
 
     /* Collapsed Column Styles */
@@ -524,7 +505,7 @@
 <body>
   <div id="app">
     <header>
-      <h1 id="app-title">My Kanban Board</h1>
+      <textarea id="app-title" rows="1">My Kanban Board</textarea>
       <button id="settings-btn" class="btn-base">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M12 15a3 3 0 100-6 3 3 0 000 6z" stroke="currentColor" stroke-width="2" />
@@ -563,20 +544,15 @@
     <div class="modal-content">
       <h2>Settings</h2>
       <div style="margin-bottom: 1rem;">
-        <label for="app-title-input" class="modal-input">App title</label>
-        <input type="text" id="app-title-input" placeholder="Enter new title">
-        <div class="modal-buttons" style="margin-top: 0.75rem;">
-          <button id="cancel-settings" class="btn btn-secondary">Cancel</button>
-          <button id="save-settings" class="btn btn-primary">Save</button>
-        </div>
-      </div>
-      <div style="margin-bottom: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-gray-300);">
         <label class="modal-input">Data management</label>
         <div style="display: flex; gap: 0.5rem;">
           <button id="export-btn" class="btn btn-secondary" style="flex: 1;">Export board</button>
           <button id="import-btn" class="btn btn-secondary" style="flex: 1;">Import board</button>
           <input type="file" id="import-file-input" accept=".json" style="display: none;">
         </div>
+      </div>
+      <div class="modal-buttons">
+        <button id="close-settings" class="btn btn-secondary">Close</button>
       </div>
     </div>
   </div>
@@ -610,9 +586,7 @@
       const addCardBtn = document.getElementById('add-card-btn');
       const settingsBtn = document.getElementById('settings-btn');
       const settingsModal = document.getElementById('settings-modal');
-      const appTitleInput = document.getElementById('app-title-input');
-      const saveSettingsBtn = document.getElementById('save-settings');
-      const cancelSettingsBtn = document.getElementById('cancel-settings');
+      const closeSettingsBtn = document.getElementById('close-settings');
       const deleteModal = document.getElementById('delete-modal');
       const confirmDeleteBtn = document.getElementById('confirm-delete');
       const cancelDeleteBtn = document.getElementById('cancel-delete');
@@ -685,9 +659,7 @@
             const firstColumnRect = firstColumn.getBoundingClientRect();
             const lastColumnRect = lastColumn.getBoundingClientRect();
 
-            // Settings button aligns with left edge of leftmost column
             const settingsLeft = firstColumnRect.left - headerRect.left;
-            // Add card button aligns with right edge of rightmost column
             const addCardRight = headerRect.right - lastColumnRect.right;
 
             settingsBtn.style.left = `${settingsLeft}px`;
@@ -717,7 +689,7 @@
       // --- LOCAL STORAGE FUNCTIONS ---
       const saveToLocalStorage = () => {
         const appState = {
-          title: appTitleElement.textContent,
+          title: appTitleElement.value,
           board: board
         };
         localStorage.setItem('kb_7f3a9c2e1d', JSON.stringify(appState));
@@ -728,7 +700,6 @@
         if (storedState) {
           const appState = JSON.parse(storedState);
 
-          // Load board data
           if (appState.board) {
             board = appState.board;
             board.columns.forEach(column => {
@@ -738,9 +709,10 @@
             });
           }
 
-          // Load title
           if (appState.title) {
-            appTitleElement.textContent = appState.title;
+            appTitleElement.value = appState.title;
+            appTitleElement.style.height = 'auto';
+            appTitleElement.style.height = appTitleElement.scrollHeight + 'px';
           }
         }
       };
@@ -748,7 +720,7 @@
       // --- EXPORT/IMPORT FUNCTIONS ---
       const exportToJSON = () => {
         const appState = {
-          title: appTitleElement.textContent,
+          title: appTitleElement.value,
           board: board,
           exportDate: new Date().toISOString(),
           version: '1.0'
@@ -773,7 +745,6 @@
           try {
             const importedState = JSON.parse(e.target.result);
 
-            // Validate structure
             if (importedState.board && importedState.board.columns && Array.isArray(importedState.board.columns)) {
               pendingImportData = importedState;
               importWarningModal.classList.remove('hidden');
@@ -792,7 +763,6 @@
 
         board = pendingImportData.board;
 
-        // Ensure all columns have isCollapsed property
         board.columns.forEach(column => {
           if (typeof column.isCollapsed === 'undefined') {
             column.isCollapsed = false;
@@ -800,7 +770,9 @@
         });
 
         if (pendingImportData.title) {
-          appTitleElement.textContent = pendingImportData.title;
+          appTitleElement.value = pendingImportData.title;
+          appTitleElement.style.height = 'auto';
+          appTitleElement.style.height = appTitleElement.scrollHeight + 'px';
         }
 
         saveToLocalStorage();
@@ -924,7 +896,7 @@
 
         const newCard = {
           id: 'card-' + Date.now(),
-          content: cardContent || 'New card',
+          content: cardContent || '',
         };
 
         column.cards.push(newCard);
@@ -1005,7 +977,7 @@
         const deleteBtn = cardWrapper.querySelector('.delete-btn');
         const contentEl = cardWrapper.querySelector('.content-editable');
 
-        if (!contentEl) return; // Prevent editing if already in edit mode
+        if (!contentEl) return;
 
         deleteBtn.style.display = 'none';
         const textarea = document.createElement('textarea');
@@ -1023,7 +995,6 @@
           if (newContent && newContent !== card.content) {
             updateCardContent(card.id, newContent);
           } else {
-            // Restore original content if empty or unchanged
             const newContentEl = renderContent(card.content, card.id);
             newContentEl.className = 'content-editable';
             newContentEl.onclick = (e) => {
@@ -1108,12 +1079,10 @@
 
         title.onblur = () => {
           const newTitle = title.value.trim();
-          // Only save if it looks like a reasonable column title
           if (newTitle && newTitle.length < 100 && !newTitle.includes('\n')) {
             column.title = newTitle;
             saveToLocalStorage();
           } else {
-            // Restore original title if validation fails
             title.value = column.title;
           }
         };
@@ -1266,6 +1235,53 @@
       };
 
       // --- EVENT LISTENERS ---
+      // App title textarea functionality
+      const adjustTitleWidth = () => {
+        // Create a temporary span to measure text width
+        const span = document.createElement('span');
+        span.style.font = window.getComputedStyle(appTitleElement).font;
+        span.style.fontSize = window.getComputedStyle(appTitleElement).fontSize;
+        span.style.fontWeight = window.getComputedStyle(appTitleElement).fontWeight;
+        span.style.visibility = 'hidden';
+        span.style.position = 'absolute';
+        span.style.whiteSpace = 'pre';
+        span.textContent = appTitleElement.value || 'My Kanban Board';
+        document.body.appendChild(span);
+        const textWidth = span.offsetWidth;
+        document.body.removeChild(span);
+
+        // Add padding to the width
+        appTitleElement.style.width = (textWidth + 16) + 'px';
+      };
+
+      appTitleElement.onblur = () => {
+        const newTitle = appTitleElement.value.trim();
+        if (newTitle && newTitle.length < 100 && !newTitle.includes('\n')) {
+          saveToLocalStorage();
+        } else {
+          const storedState = localStorage.getItem('kb_7f3a9c2e1d');
+          if (storedState) {
+            const appState = JSON.parse(storedState);
+            if (appState.title) {
+              appTitleElement.value = appState.title;
+            }
+          }
+        }
+      };
+
+      appTitleElement.onkeydown = (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          appTitleElement.blur();
+        }
+      };
+
+      appTitleElement.oninput = () => {
+        appTitleElement.style.height = 'auto';
+        appTitleElement.style.height = appTitleElement.scrollHeight + 'px';
+        adjustTitleWidth();
+      };
+
       addCardBtn.addEventListener('click', () => {
         const newCard = addCardToColumn(board.columns[0].id);
         if (newCard) {
@@ -1282,7 +1298,6 @@
         }
       });
 
-      // Keyboard shortcut: Ctrl/Cmd + . to add new card
       document.addEventListener('keydown', (e) => {
         if ((e.metaKey || e.ctrlKey) && e.key === '.') {
           e.preventDefault();
@@ -1321,19 +1336,9 @@
 
       settingsBtn.addEventListener('click', () => {
         settingsModal.classList.remove('hidden');
-        appTitleInput.value = appTitleElement.textContent;
       });
 
-      saveSettingsBtn.addEventListener('click', () => {
-        const newTitle = appTitleInput.value.trim();
-        if (newTitle) {
-          appTitleElement.textContent = newTitle;
-          saveToLocalStorage();
-        }
-        settingsModal.classList.add('hidden');
-      });
-
-      cancelSettingsBtn.addEventListener('click', () => {
+      closeSettingsBtn.addEventListener('click', () => {
         settingsModal.classList.add('hidden');
       });
 
@@ -1350,7 +1355,6 @@
         if (file) {
           importFromJSON(file);
         }
-        // Reset input so the same file can be selected again
         e.target.value = '';
       });
 
@@ -1367,6 +1371,9 @@
 
       loadFromLocalStorage();
       renderBoard();
+
+      // Initial width adjustment for title
+      adjustTitleWidth();
 
       setTimeout(() => {
         isInitialized = true;
