@@ -10,7 +10,7 @@ Board management:
 - Reorder cards in a column by drag and drop
 - Collapse a column to "hide" it
 - Edit the titles of the board and its columns to suit your needs
-- Toggle between light and dark mode
+- Choose from light, dark, and system themes
 
 Card content:
 
