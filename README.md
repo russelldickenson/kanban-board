@@ -4,13 +4,22 @@ A lightweight, browser-based Kanban board application for organizing tasks and w
 
 ## Features
 
-- Drag-and-drop card management
-- Multiple columns with collapsible views
-- Rich text formatting support (bold, italic, code, links)
+Board management:
+
+- Drag and drop cards from one column to another
+- Reorder cards in a column by drag and drop
+- Collapse a column to "hide" it
+- Edit the titles of the board and its columns to suit your needs
+- Toggle between light and dark mode
+
+Card content:
+
+- Markdown formatting support (bold, italic, code, links)
 - Interactive checkboxes for task lists
-- Customizable board and column titles
+
+Data management:
+
 - Export/import functionality for backups and sharing
-- Fully responsive design
 
 ## Data storage
 
@@ -18,7 +27,7 @@ This Kanban board stores all notes and settings in your browser's local storage.
 
 ## Getting started
 
-Simply open the `kanban_board.html` file in your web browser. The board will load with four default columns: To Do, In Progress, Review, and Done.
+Open the `kanban-board.html` file in your web browser. The board will load with four default columns: To Do, In Progress, Review, and Done.
 
 ## Using cards
 
@@ -124,6 +133,9 @@ The application validates the imported file to ensure it has the correct structu
 - **Organization:** Collapse columns you're not actively working on to focus on current tasks
 
 ## Changelog
+
+1.0.4
+- Added dark mode.
 
 1.0.3
 - Added option to directly edit the board's title (previously required going into Settings).
