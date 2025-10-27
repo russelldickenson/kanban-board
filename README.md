@@ -155,6 +155,11 @@ The application validates the imported file to ensure it has the correct structu
 
 ## Changelog
 
+1.0.8
+
+- Added automatic addition of a new checkbox or bullet point when you press enter/return and the
+  current line has a checkbox or bullet point.
+
 1.0.7
 
 - Add setting to strikethrough text of selected checkboxes.
