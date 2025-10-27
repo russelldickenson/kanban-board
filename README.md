@@ -60,8 +60,9 @@ columns: To Do, In Progress, Review, and Done. You can
    - `_italic_` for _italic_ text
    - `` `code` `` for `code` formatting
    - URLs are automatically converted to clickable links
-   - `- [ ]` for unchecked checkboxes
-   - `- [x]` for checked checkboxes
+   - Checkboxes
+     - `[ ]` for unchecked checkboxes
+     - `[x]` for checked checkboxes
 
 ### Delete a card
 
@@ -77,11 +78,11 @@ Click and drag a card by its blue handle (left edge) to move it between columns 
 
 ### Reorder cards within a column
 
-Drag a card by its blue handle up or down within the same column to change its position. Drop it above or below other cards to reorder them.
+Drag and drop cards in a column to reorder them.
 
 ### Collapse a column
 
-Click the arrow button (▼) in any column header to collapse/expand that column. Collapsed columns show only the title vertically, saving screen space.
+Click the arrow button (▼) in any column header to collapse/expand that column. Collapsed columns show only the title vertically, allowing more room for the other columns.
 
 ### Change column title
 
@@ -126,8 +127,8 @@ The exported file is named with a timestamp (e.g., `kanban-board-2025-10-13T14-3
 You can export a board from a JSON file exported from this application.
 
 > [!important]
-> Importing will replace your current board with the data from the file. This action cannot be
-> undone. You will be prompted to confirm before the import proceeds.
+> Importing replaces your current board with the data from the file. This action cannot be undone
+> You will be prompted to confirm before the import starts.
 
 **To import a board:**
 
@@ -153,6 +154,10 @@ The application validates the imported file to ensure it has the correct structu
 - **Organization:** Collapse columns you're not actively working on to focus on current tasks
 
 ## Changelog
+
+1.0.7
+
+- Add setting to strikethrough text of selected checkboxes.
 
 1.0.6
 
