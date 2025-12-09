@@ -155,6 +155,12 @@ The application validates the imported file to ensure it has the correct structu
 
 ## Changelog
 
+1.0.9
+
+- Added handling of URL-based storage keys using the query parameter. To have both
+  personal and work kanban boards, append `?board=<name>` to the URL. For example, for a personal
+  board, append `?board=personal` and for a work board append `?board=work`.
+
 1.0.8
 
 - Added automatic addition of a new checkbox or bullet point when you press enter/return and the

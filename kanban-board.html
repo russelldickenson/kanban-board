@@ -1,6 +1,6 @@
+<!-- Kanban board - version 1.0.9 -->
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,1459 +8,473 @@
   <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%233b82f6'/%3E%3Crect x='3' y='3' width='8' height='18' rx='2' ry='2' fill='%23ffffff'/%3E%3Crect x='13' y='3' width='8' height='18' rx='2' ry='2' fill='%23ffffff'/%3E%3C/svg%3E"
     type="image/svg+xml">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --color-primary-blue: #3b82f6;
-      --color-danger: #dc2626;
-      --color-danger-hover: #b91c1c;
-      --color-background: #f1f5f9;
-      --color-white: #ffffff;
-      --color-card: #fffacd;
-      --color-handle: #74D4FF;
-      --color-gray-200: #e5e7eb;
-      --color-gray-300: #d1d5db;
-      --color-gray-600: #4b5563;
-      --color-gray-700: #374151;
-      --color-gray-800: #1f2937;
-      --color-slate-300: #cbd5e1;
-      --spacing-sm: 0.25rem;
-      --spacing-md: 0.5rem;
-      --spacing-lg: 1rem;
-      --spacing-xl: 1.5rem;
-      --spacing-2xl: 2rem;
-      --radius-md: 4px;
-      --radius-lg: 4px;
-      --radius-full: 9999px;
-      --font-sm: 0.875rem;
-      --font-base: 1rem;
-      --font-2xl: 1.875rem;
-      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-      --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-      --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
-      --transition-fast: 0.2s ease-in-out;
-    }
-
-    [data-theme="dark"] {
-      --color-background: #002b36;
-      --color-white: #3c494d;
-      --color-card: #526469;
-      --color-handle: #268bd2;
-      --color-gray-200: #586e75;
-      --color-gray-300: #586e75;
-      --color-gray-600: #93a1a1;
-      --color-gray-700: #eee8d5;
-      --color-gray-800: #fdf6e3;
-      --color-slate-300: #586e75;
-      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
-      --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
-      --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.4), 0 1px 2px -1px rgba(0, 0, 0, 0.3);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --color-background: #002b36;
-        --color-white: #3c494d;
-        --color-card: #526469;
-        --color-handle: #268bd2;
-        --color-gray-200: #586e75;
-        --color-gray-300: #586e75;
-        --color-gray-600: #93a1a1;
-        --color-gray-700: #eee8d5;
-        --color-gray-800: #fdf6e3;
-        --color-slate-300: #586e75;
-        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
-        --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
-        --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.4), 0 1px 2px -1px rgba(0, 0, 0, 0.3);
-      }
-    }
-
     * {
+      margin: 0;
+      padding: 0;
       box-sizing: border-box;
     }
 
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: var(--color-background);
+    html, body {
+      height: 100%;
       margin: 0;
-      padding: var(--spacing-2xl) 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      padding: 30px 50px;
+      background: #f5f5f5;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      height: 100vh;
     }
 
     #app {
-      width: 100%;
-      padding: 0 var(--spacing-lg);
-      flex: 1;
       display: flex;
       flex-direction: column;
+      flex: 1;
+      min-height: 0;
     }
 
-    header {
-      position: relative;
-      margin-bottom: var(--spacing-2xl);
-      width: 100%;
-      padding-top: var(--spacing-md);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .header-left-buttons {
-      position: absolute;
-      left: 0;
-      display: flex;
-      gap: 0.5rem;
-      align-items: center;
-    }
-
-    #app-title {
-      font-size: var(--font-2xl);
-      font-weight: 600;
-      color: var(--color-gray-800);
+    .board-title {
       text-align: center;
-      margin: 0;
+      font-size: 28px;
+      font-weight: bold;
       border: none;
       background: transparent;
-      border-radius: var(--radius-md);
-      cursor: pointer;
-      transition: background-color var(--transition-fast);
-      font-family: 'Inter', sans-serif;
-      outline: none;
+      flex: 1;
       resize: none;
       overflow: hidden;
-      padding: 8px;
-      width: auto;
-      max-width: 100%;
-      white-space: nowrap;
+      font-family: inherit;
     }
 
-    #app-title:hover {
-      background-color: var(--color-gray-200);
+    .board-title:focus {
+      /* outline: 2px solid #4CAF50; */
+      border-radius: 4px;
     }
 
-    .btn-base {
-      padding: var(--spacing-md);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md);
-      transition: background-color var(--transition-fast);
+    .header-container {
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      justify-content: center;
+      margin-bottom: 30px;
+      gap: 20px;
+    }
+
+    .add-card-btn {
+      width: 40px;
+      height: 40px;
+      background: #4CAF50;
+      color: white;
       border: none;
+      border-radius: 4px;
       cursor: pointer;
-      width: 2.5rem;
-      height: 2.5rem;
+      font-size: 20px;
+      font-weight: bold;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
     }
 
-    #settings-btn {
-      background-color: var(--color-gray-200);
-      color: var(--color-gray-800);
+    .add-card-btn:hover {
+      background: #45a049;
     }
 
-    #settings-btn:hover {
-      background-color: var(--color-gray-300);
-    }
-
-    #add-card-btn {
-      position: absolute;
-      top: 0;
-      right: 0;
-      background-color: #16a34a;
-      color: #fdf6e3;
-    }
-
-    #add-card-btn:hover {
-      background-color: #15803d;
-    }
-
-    [data-theme="dark"] #add-card-btn {
-      background-color: #15803d;
-    }
-
-    [data-theme="dark"] #add-card-btn:hover {
-      background-color: #16a34a;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) #add-card-btn {
-        background-color: #15803d;
-      }
-
-      :root:not([data-theme="light"]) #add-card-btn:hover {
-        background-color: #16a34a;
-      }
-    }
-
-    #kanban-board {
+    .columns {
       display: flex;
-      flex: 1;
+      gap: 30px;
       align-items: stretch;
-      justify-content: center;
-      gap: var(--spacing-xl);
+      flex: 1;
+      min-height: 0;
     }
 
-    @media (max-width: 768px) {
-      #kanban-board {
-        flex-direction: column;
-        gap: var(--spacing-xl);
-      }
-    }
-
-    .kanban-column {
-      transition: all var(--transition-fast);
-      background-color: var(--color-white);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md);
+    .column {
+      flex: 1;
+      min-width: 250px;
+      transition: all 0.3s ease;
       display: flex;
       flex-direction: column;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      border-radius: 4px;
     }
 
-    .column-title-container {
+    .column.collapsed {
+      flex: 0 0 auto;
+      min-width: 50px;
+    }
+
+    .column-header {
+      background: #e0e0e0;
+      padding: 12px;
+      border-radius: 4px 4px 0 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background-color: var(--color-gray-200);
-      box-shadow: var(--shadow-sm);
-      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-      padding: var(--spacing-sm) var(--spacing-lg);
-      position: relative;
+      gap: 8px;
     }
 
-    .column-title-text {
-      font-size: var(--font-base);
-      font-weight: 600;
-      color: var(--color-gray-800);
-      padding: 8px 0;
+    .column.collapsed .column-header {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      border-radius: 4px;
+      padding: 12px 8px;
+    }
+
+    .column-title {
+      flex: 1;
       border: none;
       background: transparent;
-      border-radius: var(--radius-md);
-      cursor: pointer;
-      transition: background-color var(--transition-fast);
-      font-family: 'Inter', sans-serif;
-      outline: none;
-      min-height: 1rem;
-      line-height: 1;
+      font-weight: bold;
+      font-size: 16px;
       resize: none;
       overflow: hidden;
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 80px);
       text-align: center;
+      font-family: inherit;
     }
 
-    .column-title-text:hover {
-      background-color: var(--color-slate-300);
+    .column-title:focus {
+      /* outline: 2px solid #4CAF50; */
+      border-radius: 2px;
     }
 
     .collapse-btn {
-      padding: var(--spacing-sm);
-      border-radius: var(--radius-md);
-      transition: background-color var(--transition-fast);
-      background: none;
+      background: transparent;
       border: none;
       cursor: pointer;
-      z-index: 10;
-      color: var(--color-gray-800);
+      font-size: 16px;
+      padding: 4px;
+      line-height: 1;
     }
 
-    .collapse-btn:hover {
-      background-color: var(--color-gray-300);
+    .column.collapsed .collapse-btn {
+      transform: rotate(-90deg);
     }
 
-    .collapse-btn svg {
-      height: var(--spacing-lg);
-      width: var(--spacing-lg);
-      transform: rotate(0deg);
-      transition: transform var(--transition-fast);
-      fill: currentColor;
-    }
-
-    .collapse-btn.collapsed svg {
-      transform: rotate(90deg);
-    }
-
-    .kanban-cards {
-      padding: var(--spacing-lg);
-      display: flex;
-      flex-direction: column;
-      gap: var(--spacing-lg);
+    .cards-container {
+      background: #eeeeee;
+      min-height: 100px;
+      padding: 15px;
+      border-radius: 0 0 4px 4px;
       flex: 1;
+      overflow-y: auto;
     }
 
-    .kanban-card {
-      cursor: grab;
-      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-      box-shadow: var(--shadow-card);
-      background-color: var(--color-card);
-      border-radius: var(--radius-md);
-      padding: var(--spacing-lg);
-      position: relative;
-      display: flex;
+    .column.collapsed .cards-container {
+      display: none;
     }
 
-    .kanban-card:active {
-      cursor: grabbing;
-    }
-
-    .kanban-card:hover {
-      box-shadow: var(--shadow-md);
-    }
-
-    .drag-handle {
+    .card {
+      background: #fffacd;
+      font-size: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 4px;
       cursor: move;
-      background-color: var(--color-handle);
-      width: 8px;
-      border-radius: var(--radius-md) 0 0 var(--radius-md);
-      flex-shrink: 0;
-      margin: calc(-1 * var(--spacing-lg)) var(--spacing-md) calc(-1 * var(--spacing-lg)) calc(-1 * var(--spacing-lg));
+      position: relative;
+      word-wrap: break-word;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      border-left: 8px solid #74D4FF;
     }
 
-    .content-container {
-      flex: 1;
-      padding-left: var(--spacing-md);
+    .card:hover .delete-btn {
+      display: block;
     }
 
-    .content-editable {
-      border-radius: var(--radius-md);
-      cursor: pointer;
-      align-items: flex-start;
-      padding: var(--spacing-sm);
-      margin: 0;
+    .card.dragging {
+      opacity: 0.5;
     }
 
-    .delete-btn {
-      position: absolute;
-      top: calc(-1 * var(--spacing-sm));
-      right: calc(-1 * var(--spacing-sm));
-      background-color: var(--color-danger);
-      color: #fdf6e3;
-      padding: var(--spacing-sm);
-      border-radius: var(--radius-lg);
-      height: 1.25rem;
-      width: 1.25rem;
-      opacity: 0;
-      transition: opacity var(--transition-fast), background-color var(--transition-fast);
-      z-index: 10;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: none;
-      cursor: pointer;
-    }
-
-    .kanban-card:hover .delete-btn {
-      opacity: 1;
-    }
-
-    .delete-btn:hover {
-      background-color: var(--color-danger-hover);
-    }
-
-    .edit-indicator {
-      position: absolute;
-      top: calc(-1 * var(--spacing-sm));
-      left: calc(-1 * var(--spacing-sm));
-      background-color: var(--color-primary-blue);
-      color: var(--color-white);
-      padding: var(--spacing-sm);
-      border-radius: var(--radius-lg);
-      height: 1.25rem;
-      width: 1.25rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 10;
-      font-size: 0.75rem;
-    }
-
-    .inactive-card {
+    .card.inactive-card {
       opacity: 0.5;
     }
 
     .drop-marker {
-      height: 4px;
-      background-color: var(--color-primary-blue);
-      border-radius: var(--radius-full);
-      margin: var(--spacing-md) 0;
-      transition: all var(--transition-fast);
+      height: 3px;
+      background-color: #7fb3d5;
+      border-radius: 9999px;
+      margin: 8px 0;
+      pointer-events: none;
+    }
+
+    .card.editing {
+      cursor: text;
+    }
+
+    .card-content {
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 20px;
+    }
+
+    .card-content strong {
+      font-weight: bold;
+    }
+
+    .card-content ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .card-content li {
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .card-content li:before {
+      content: '•';
+      position: absolute;
+      left: 5px;
+    }
+
+    .card-content input[type="checkbox"] {
+      margin-right: 8px;
+    }
+
+    .card-content a {
+      color: #268bd2;
+      text-decoration: underline;
+    }
+
+    .card-content a:hover {
+      color: #1c6ea4;
+    }
+
+    .card-textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      resize: none;
+      font-family: inherit;
+      font-size: inherit;
+      overflow: hidden;
+      outline: none;
+      border-radius: 2px;
+      padding: 2px;
+    }
+
+    .delete-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: #f44336;
+      color: white;
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: none;
+      font-weight: bold;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .delete-btn:hover {
+      background: #d32f2f;
     }
 
     .modal {
-      background-color: rgba(0, 0, 0, 0.5);
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: var(--spacing-lg);
-      z-index: 50;
-    }
-
-    .modal.hidden {
-      display: none;
+      z-index: 1000;
     }
 
     .modal-content {
-      background-color: var(--color-white);
-      border-radius: var(--radius-md);
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 10px 25px -5px rgba(0, 0, 0, 0.15);
-      padding: var(--spacing-xl);
-      width: 100%;
-      max-width: 24rem;
+      background: white;
+      padding: 24px;
+      border-radius: 8px;
+      max-width: 400px;
+      width: 90%;
     }
 
-    .modal h2 {
-      font-weight: 600;
-      margin-bottom: var(--spacing-lg);
-      color: var(--color-gray-800);
-      margin-top: 0;
-    }
-
-    .modal p {
-      color: var(--color-gray-600);
-      margin-bottom: var(--spacing-xl);
-      font-size: var(--font-sm);
-      margin-top: 0;
+    .modal-content p {
+      margin-bottom: 20px;
+      font-size: 16px;
     }
 
     .modal-buttons {
       display: flex;
+      gap: 10px;
       justify-content: flex-end;
-      gap: var(--spacing-lg);
     }
 
-    .modal-input {
-      display: block;
-      color: var(--color-gray-700);
-      font-weight: 500;
-      margin-bottom: var(--spacing-md);
-      font-size: var(--font-sm);
-    }
-
-    .btn {
-      padding: var(--spacing-md) var(--spacing-lg);
-      border-radius: var(--radius-md);
-      font-weight: 500;
-      transition: background-color var(--transition-fast);
+    .modal-buttons button {
+      padding: 8px 16px;
       border: none;
-      cursor: pointer;
-    }
-
-    .btn-secondary {
-      color: var(--color-gray-700);
-      background-color: var(--color-gray-200);
-    }
-
-    .btn-secondary:hover {
-      background-color: var(--color-gray-300);
-    }
-
-    .theme-option svg {
-      stroke: var(--color-gray-700);
-    }
-
-    .theme-option.active {
-      background-color: var(--color-primary-blue);
-      color: #ffffff;
-    }
-
-    .theme-option.active svg {
-      stroke: #ffffff;
-    }
-
-    .btn-danger {
-      color: #fdf6e3;
-      background-color: var(--color-danger);
-    }
-
-    .btn-danger:hover {
-      background-color: var(--color-danger-hover);
-    }
-
-    .collapsed {
-      width: 70px !important;
-      flex: none !important;
-    }
-
-    .collapsed .column-title-container {
-      flex-direction: column;
-      justify-content: flex-start;
-      height: 100%;
-      padding: var(--spacing-sm);
-      gap: var(--spacing-sm);
-    }
-
-    .collapsed .column-title-text {
-      writing-mode: vertical-lr;
-      text-orientation: mixed;
-      white-space: nowrap;
-      height: auto;
-      padding: 0;
-      position: static;
-      transform: none;
-      left: auto;
-      width: auto;
-    }
-
-    .collapsed .column-title-text:hover {
-      background-color: transparent;
-    }
-
-    .collapsed .kanban-cards {
-      display: none;
-    }
-
-    .kanban-card strong {
-      font-weight: 600;
-    }
-
-    .kanban-card em {
-      font-style: italic;
-    }
-
-    .kanban-card code {
-      font-family: monospace;
-      background-color: rgba(0, 0, 0, 0.1);
-      padding: 2px 4px;
       border-radius: 4px;
-      font-size: calc(var(--font-sm) + 1px);
-    }
-
-    .checkbox-item {
-      display: flex;
-      align-items: flex-start;
-      margin-bottom: 4px;
-      font-size: calc(var(--font-sm) + 1px);
-    }
-
-    .checkbox-item input[type="checkbox"] {
-      margin-top: 4px;
-      margin-right: var(--spacing-md);
-      flex-shrink: 0;
-    }
-
-    .checkbox-item span {
-      flex-grow: 1;
-    }
-
-    .bullet-item {
-      display: flex;
-      align-items: flex-start;
-      margin-bottom: 4px;
-      font-size: calc(var(--font-sm) + 1px);
-      padding-left: 1rem;
-      position: relative;
-    }
-
-    .bullet-item::before {
-      content: "•";
-      position: absolute;
-      left: 0;
-      font-weight: bold;
-    }
-
-    .strikethrough {
-      text-decoration: line-through;
-      opacity: 0.6;
-    }
-
-    .text-blue-500 {
-      color: var(--color-primary-blue);
-    }
-
-    .text-blue-500:hover {
-      text-decoration: underline;
-    }
-
-    .card-textarea {
-      font-size: calc(var(--font-sm) + 1px);
-      line-height: 1.4;
-      font-family: 'Inter', sans-serif;
-      width: 100%;
-      background-color: var(--color-card);
-      border: none;
-      border-radius: var(--radius-md);
-      padding: var(--spacing-sm);
-      margin: 0;
-      color: var(--color-gray-800);
-      resize: none;
-      overflow-y: hidden;
-      outline: none;
-      min-height: 1.4em;
-    }
-
-    .content-p {
-      padding: 0;
-      border-radius: var(--radius-md);
       cursor: pointer;
-      margin: 0;
+      font-size: 14px;
     }
 
-    .modal a {
-      transition: color var(--transition-fast);
+    .modal-buttons .yes-btn {
+      background: #f44336;
+      color: white;
     }
 
-    .modal a:hover {
-      color: var(--color-primary-blue);
-      text-decoration: underline;
+    .modal-buttons .no-btn {
+      background: #e0e0e0;
+      color: black;
     }
   </style>
 </head>
-
 <body>
-  <div id="app">
-    <header>
-      <div class="header-left-buttons">
-        <button id="settings-btn" class="btn-base">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 15a3 3 0 100-6 3 3 0 000 6z" stroke="currentColor" stroke-width="2" />
-            <path
-              d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-1 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"
-              stroke="currentColor" stroke-width="2" />
-          </svg>
-        </button>
-      </div>
-      <textarea id="app-title" rows="1">My Kanban Board</textarea>
-      <button id="add-card-btn" class="btn-base">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd"
-            d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z"
-            clip-rule="evenodd" />
-        </svg>
-      </button>
-    </header>
-
-    <main id="kanban-board">
-    </main>
-  </div>
-
-  <!-- Delete Confirmation Modal -->
-  <div id="delete-modal" class="modal hidden">
-    <div class="modal-content">
-      <h2>Delete card?</h2>
-      <p>Are you sure you want to delete this card? This action cannot be undone.</p>
-      <div class="modal-buttons">
-        <button id="cancel-delete" class="btn btn-secondary">Cancel</button>
-        <button id="confirm-delete" class="btn btn-danger">Delete</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Settings Modal -->
-  <div id="settings-modal" class="modal hidden">
-    <div class="modal-content">
-      <h2>Settings</h2>
-      <div style="margin-bottom: 1rem;">
-        <label class="modal-input">Theme</label>
-        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
-          <button id="theme-light" class="btn btn-secondary theme-option"
-            style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="5" />
-              <line x1="12" y1="1" x2="12" y2="3" />
-              <line x1="12" y1="21" x2="12" y2="23" />
-              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-              <line x1="1" y1="12" x2="3" y2="12" />
-              <line x1="21" y1="12" x2="23" y2="12" />
-              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-            </svg>
-            Light
-          </button>
-          <button id="theme-dark" class="btn btn-secondary theme-option"
-            style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
-            Dark
-          </button>
-          <button id="theme-system" class="btn btn-secondary theme-option" style="flex: 1;">System</button>
-        </div>
-      </div>
-      <div style="margin-bottom: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-gray-300);">
-        <label class="modal-input">Preferences</label>
-        <div style="display: flex; align-items: center; gap: 0.5rem;">
-          <input type="checkbox" id="strikethrough-checkbox" style="margin: 0;">
-          <label for="strikethrough-checkbox"
-            style="margin: 0; font-size: var(--font-sm); color: var(--color-gray-700); cursor: pointer;">Strikethrough
-            completed items</label>
-        </div>
-      </div>
-      <div style="margin-bottom: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-gray-300);">
-        <label class="modal-input">Data management</label>
-        <div style="display: flex; gap: 0.5rem;">
-          <button id="export-btn" class="btn btn-secondary" style="flex: 1;">Export board</button>
-          <button id="import-btn" class="btn btn-secondary" style="flex: 1;">Import board</button>
-          <input type="file" id="import-file-input" accept=".json" style="display: none;">
-        </div>
-      </div>
-      <div class="modal-buttons">
-        <button id="close-settings" class="btn btn-secondary">Close</button>
-      </div>
-      <div
-        style="text-align: center; padding-top: 1rem; border-top: 1px solid var(--color-gray-300); margin-top: 1rem;">
-        <a href="https://gitlab.com/russelldickenson/kanban-board" target="_blank" rel="noopener noreferrer"
-          style="color: var(--color-primary-blue); font-size: 0.75rem; text-decoration: none;">
-          Kanban Board v<span id="app-version"></span>
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Import Warning Modal -->
-  <div id="import-warning-modal" class="modal hidden">
-    <div class="modal-content">
-      <h2>Import Board?</h2>
-      <p>Importing will replace your current board with the data from the file. This action cannot be undone. Are you
-        sure you want to continue?</p>
-      <div class="modal-buttons">
-        <button id="cancel-import" class="btn btn-secondary">Cancel</button>
-        <button id="confirm-import" class="btn btn-danger">Import</button>
-      </div>
-    </div>
-  </div>
+  <div id="app"></div>
 
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      // App version
-      const APP_VERSION = '1.0.8';
-      console.log(`Kanban Board v${APP_VERSION}`);
+    // Get board ID from URL query parameter, default to 'default'
+    const params = new URLSearchParams(window.location.search);
+    const boardId = params.get('board') || 'default';
+    const STORAGE_KEY = 'kanban_board_data_' + boardId;
 
-      // localStorage key - change this value to create separate instances
-      const STORAGE_KEY = 'kb_7f3a9c2e1d';
-
-      let board = {
-        columns: [
-          { id: 'column-1', title: 'To Do', cards: [] },
-          { id: 'column-2', title: 'In Progress', cards: [] },
-          { id: 'column-3', title: 'Review', cards: [] },
-          { id: 'column-4', title: 'Done', cards: [] },
-        ],
-      };
-
-      const boardContainer = document.getElementById('kanban-board');
-      const appTitleElement = document.getElementById('app-title');
-      const addCardBtn = document.getElementById('add-card-btn');
-      const settingsBtn = document.getElementById('settings-btn');
-      const settingsModal = document.getElementById('settings-modal');
-      const closeSettingsBtn = document.getElementById('close-settings');
-      const themeLightBtn = document.getElementById('theme-light');
-      const themeDarkBtn = document.getElementById('theme-dark');
-      const themeSystemBtn = document.getElementById('theme-system');
-      const strikethroughCheckbox = document.getElementById('strikethrough-checkbox');
-      const deleteModal = document.getElementById('delete-modal');
-      const confirmDeleteBtn = document.getElementById('confirm-delete');
-      const cancelDeleteBtn = document.getElementById('cancel-delete');
-      const importWarningModal = document.getElementById('import-warning-modal');
-      const confirmImportBtn = document.getElementById('confirm-import');
-      const cancelImportBtn = document.getElementById('cancel-import');
-      const exportBtn = document.getElementById('export-btn');
-      const importBtn = document.getElementById('import-btn');
-      const importFileInput = document.getElementById('import-file-input');
-      let cardToDeleteId = null;
-      let draggedCardData = null;
-      let pendingImportData = null;
-
-      // --- DYNAMIC WIDTH CALCULATION FUNCTIONS ---
-      const calculateColumnWidths = () => {
-        const boardElement = document.getElementById('kanban-board');
-        if (!boardElement) return;
-
-        const totalWidth = boardElement.offsetWidth;
-        const expandedColumns = board.columns.filter(col => !col.isCollapsed);
-
-        const availableWidth = totalWidth * 0.96;
-        const totalGapWidth = totalWidth * 0.03;
-        const gapWidth = expandedColumns.length > 1 ? totalGapWidth / (expandedColumns.length - 1) : 0;
-        const widthForColumns = availableWidth - totalGapWidth;
-        const calculatedColumnWidth = widthForColumns / expandedColumns.length;
-
-        let maxColumnWidth = 300;
-        if (totalWidth > 1000) {
-          maxColumnWidth = 300 * 1.25;
-        }
-
-        const expandedColumnWidth = Math.min(calculatedColumnWidth, maxColumnWidth);
-
-        board.columns.forEach(column => {
-          const columnElement = document.getElementById(column.id);
-          if (!columnElement) return;
-
-          if (column.isCollapsed) {
-            columnElement.style.width = '70px';
-            columnElement.style.flex = 'none';
-          } else {
-            columnElement.style.width = `${expandedColumnWidth}px`;
-            columnElement.style.flex = 'none';
-          }
-        });
-
-        boardContainer.style.paddingLeft = `${totalWidth * 0.02}px`;
-        boardContainer.style.paddingRight = `${totalWidth * 0.02}px`;
-
-        if (expandedColumns.length > 1) {
-          boardContainer.style.gap = `${gapWidth}px`;
-        }
-
-        positionHeaderButtons();
-      };
-
-      const positionHeaderButtons = () => {
-        if (!board.columns || board.columns.length === 0) return;
-
-        const headerLeftButtons = document.querySelector('.header-left-buttons');
-        const addCardBtn = document.getElementById('add-card-btn');
-        const firstColumn = document.getElementById(board.columns[0].id);
-        const lastColumn = document.getElementById(board.columns[board.columns.length - 1].id);
-        const header = document.querySelector('header');
-
-        if (firstColumn && lastColumn && headerLeftButtons && addCardBtn && header) {
-          setTimeout(() => {
-            const headerRect = header.getBoundingClientRect();
-            const firstColumnRect = firstColumn.getBoundingClientRect();
-            const lastColumnRect = lastColumn.getBoundingClientRect();
-
-            const leftPosition = firstColumnRect.left - headerRect.left;
-            const addCardRight = headerRect.right - lastColumnRect.right;
-
-            headerLeftButtons.style.left = `${leftPosition}px`;
-            addCardBtn.style.right = `${addCardRight}px`;
-            addCardBtn.style.left = 'auto';
-          }, 50);
-        }
-      };
-
-      let resizeTimeout;
-      let lastKnownWidth = window.innerWidth;
-      let isInitialized = false;
-
-      const handleResize = () => {
-        if (!isInitialized) return;
-
-        const currentWidth = window.innerWidth;
-        if (Math.abs(currentWidth - lastKnownWidth) > 10) {
-          clearTimeout(resizeTimeout);
-          resizeTimeout = setTimeout(() => {
-            lastKnownWidth = currentWidth;
-            calculateColumnWidths();
-          }, 100);
-        }
-      };
-
-      // --- LOCAL STORAGE FUNCTIONS ---
-      const saveToLocalStorage = () => {
-        const themeSetting = localStorage.getItem('kb_theme_setting') || 'system';
-        const strikethroughEnabled = strikethroughCheckbox.checked;
-        const appState = {
-          title: appTitleElement.value,
-          board: board,
-          themeSetting: themeSetting,
-          strikethroughEnabled: strikethroughEnabled
+    class KanbanApp {
+      constructor() {
+        this.state = {
+          boardTitle: 'Kanban Board',
+          columns: [
+            { id: 1, title: 'To Do', cards: [], collapsed: false },
+            { id: 2, title: 'In Progress', cards: [], collapsed: false },
+            { id: 3, title: 'Review', cards: [], collapsed: false },
+            { id: 4, title: 'Done', cards: [], collapsed: false }
+          ],
+          draggedCard: null,
+          draggedFromColumn: null,
+          deleteModal: { show: false, cardId: null, columnId: null },
+          nextCardId: 1
         };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      };
 
-      const loadFromLocalStorage = () => {
-        const storedState = localStorage.getItem(STORAGE_KEY);
-        if (storedState) {
-          const appState = JSON.parse(storedState);
+        this.loadFromStorage();
+        this.render();
+      }
 
-          if (appState.board) {
-            board = appState.board;
-            board.columns.forEach(column => {
-              if (typeof column.isCollapsed === 'undefined') {
-                column.isCollapsed = false;
+      loadFromStorage() {
+        try {
+          const data = localStorage.getItem(STORAGE_KEY);
+          if (data) {
+            const saved = JSON.parse(data);
+            this.state.boardTitle = saved.boardTitle || this.state.boardTitle;
+            this.state.columns = saved.columns || this.state.columns;
+            let maxId = 0;
+            for (let i = 0; i < this.state.columns.length; i++) {
+              const col = this.state.columns[i];
+              for (let j = 0; j < col.cards.length; j++) {
+                if (col.cards[j].id > maxId) {
+                  maxId = col.cards[j].id;
+                }
               }
-            });
-          }
-
-          if (appState.title) {
-            appTitleElement.value = appState.title;
-          }
-
-          if (appState.themeSetting) {
-            localStorage.setItem('kb_theme_setting', appState.themeSetting);
-          }
-
-          if (typeof appState.strikethroughEnabled !== 'undefined') {
-            strikethroughCheckbox.checked = appState.strikethroughEnabled;
-          }
-        }
-      };
-
-      // --- EXPORT/IMPORT FUNCTIONS ---
-      const exportToJSON = () => {
-        const appState = {
-          title: appTitleElement.value,
-          board: board,
-          exportDate: new Date().toISOString(),
-          version: '1.0'
-        };
-
-        const dataStr = JSON.stringify(appState, null, 2);
-        const dataBlob = new Blob([dataStr], { type: 'application/json' });
-
-        const url = URL.createObjectURL(dataBlob);
-        const link = document.createElement('a');
-        link.href = url;
-        const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
-        link.download = `kanban-board-${timestamp}.json`;
-        link.click();
-
-        URL.revokeObjectURL(url);
-      };
-
-      const importFromJSON = (file) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          try {
-            const importedState = JSON.parse(e.target.result);
-
-            if (importedState.board && importedState.board.columns && Array.isArray(importedState.board.columns)) {
-              pendingImportData = importedState;
-              importWarningModal.classList.remove('hidden');
-            } else {
-              alert('Invalid file format: Missing required board structure');
             }
-          } catch (error) {
-            alert('Error reading file: Invalid JSON format');
+            this.state.nextCardId = maxId + 1;
           }
-        };
-        reader.readAsText(file);
-      };
+        } catch (e) {
+          console.error('Failed to load from storage:', e);
+        }
+      }
 
-      const applyImport = () => {
-        if (!pendingImportData) return;
+      saveToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            boardTitle: this.state.boardTitle,
+            columns: this.state.columns.map(col => ({
+              id: col.id,
+              title: col.title,
+              collapsed: col.collapsed,
+              cards: col.cards.map(card => ({
+                id: card.id,
+                content: card.content
+              }))
+            }))
+          }));
+        } catch (e) {
+          console.error('Failed to save to storage:', e);
+        }
+      }
 
-        board = pendingImportData.board;
-
-        board.columns.forEach(column => {
-          if (typeof column.isCollapsed === 'undefined') {
-            column.isCollapsed = false;
-          }
+      addCard() {
+        const firstColumn = this.state.columns[0];
+        firstColumn.cards.push({
+          id: this.state.nextCardId++,
+          content: '',
+          editing: true
         });
+        this.saveToStorage();
+        this.render();
+        
+        const self = this;
+        setTimeout(function() {
+          const lastCard = firstColumn.cards[firstColumn.cards.length - 1];
+          const textarea = document.querySelector('textarea[data-card-id="' + lastCard.id + '"]');
+          if (textarea) {
+            textarea.focus();
+            self.autoResize(textarea);
+          }
+        }, 0);
+      }
 
-        if (pendingImportData.title) {
-          appTitleElement.value = pendingImportData.title;
+      deleteCard(columnId, cardId) {
+        this.state.deleteModal = { show: true, cardId: cardId, columnId: columnId };
+        this.render();
+      }
+
+      confirmDelete() {
+        const columnId = this.state.deleteModal.columnId;
+        const cardId = this.state.deleteModal.cardId;
+        const column = this.state.columns.find(c => c.id === columnId);
+        if (column) {
+          column.cards = column.cards.filter(card => card.id !== cardId);
+          this.saveToStorage();
         }
+        this.state.deleteModal = { show: false, cardId: null, columnId: null };
+        this.render();
+      }
 
-        saveToLocalStorage();
-        renderBoard();
+      cancelDelete() {
+        this.state.deleteModal = { show: false, cardId: null, columnId: null };
+        this.render();
+      }
 
-        pendingImportData = null;
-        importWarningModal.classList.add('hidden');
-        settingsModal.classList.add('hidden');
-      };
-
-      const handleCheckboxToggle = (e) => {
-        const checkbox = e.target;
-        const cardId = checkbox.dataset.cardId;
-        const index = parseInt(checkbox.dataset.index, 10);
-
-        const card = board.columns.flatMap(c => c.cards).find(card => card.id === cardId);
-        if (card) {
-          const lines = card.content.split('\n');
-          const line = lines[index];
-          if (line.startsWith('- [ ]')) {
-            lines[index] = '- [x]' + line.substring(5);
-          } else if (line.startsWith('- [x]')) {
-            lines[index] = '- [ ]' + line.substring(5);
-          }
-          card.content = lines.join('\n');
-          saveToLocalStorage();
-          updateCardContent(card.id, card.content);
+      toggleCollapse(columnId) {
+        const column = this.state.columns.find(c => c.id === columnId);
+        if (column) {
+          column.collapsed = !column.collapsed;
+          this.saveToStorage();
+          this.render();
         }
-      };
+      }
 
-      const renderContent = (content, cardId) => {
-        const lines = content.split('\n');
-        const container = document.createElement('div');
-        container.style.display = 'flex';
-        container.style.flexDirection = 'column';
-        container.style.alignItems = 'flex-start';
-        container.style.gap = '0.25rem';
-        container.style.fontSize = 'calc(var(--font-sm) + 1px)';
-        container.style.lineHeight = '1.4';
-        container.style.fontFamily = "'Inter', sans-serif";
-        container.style.whiteSpace = 'pre-wrap';
-        container.style.minHeight = '1.4em';
-        container.style.padding = 'var(--spacing-sm)';
-        container.style.margin = '0';
-        container.style.color = 'var(--color-gray-800)';
+      handleDragStart(e, card, column) {
+        this.state.draggedCard = card;
+        this.state.draggedFromColumn = column;
+        e.dataTransfer.effectAllowed = 'move';
+        e.target.classList.add('dragging', 'inactive-card');
+      }
 
-        lines.forEach((line, index) => {
-          const isCheckbox = line.match(/^- \[(x| )\]/);
-          const isBullet = !isCheckbox && line.trim().startsWith('- ');
-
-          if (isCheckbox) {
-            const checked = isCheckbox[1] === 'x';
-            const textContent = line.substring(5).trim();
-
-            const listItem = document.createElement('div');
-            listItem.className = 'checkbox-item';
-
-            const checkbox = document.createElement('input');
-            checkbox.type = 'checkbox';
-            checkbox.checked = checked;
-            checkbox.dataset.cardId = cardId;
-            checkbox.dataset.index = index;
-
-            checkbox.addEventListener('change', handleCheckboxToggle);
-
-            const textSpan = document.createElement('span');
-            textSpan.textContent = textContent;
-            if (checked && strikethroughCheckbox.checked) {
-              textSpan.className = 'strikethrough';
-            }
-
-            listItem.appendChild(checkbox);
-            listItem.appendChild(textSpan);
-            container.appendChild(listItem);
-          } else if (isBullet) {
-            const textContent = line.substring(2).trim();
-
-            const bulletItem = document.createElement('div');
-            bulletItem.className = 'bullet-item';
-            bulletItem.textContent = textContent;
-            container.appendChild(bulletItem);
-          } else {
-            let html = line;
-            const urlRegex = /(https?:\/\/[^\s]+)/g;
-            html = html.replace(urlRegex, (url) => {
-              return `<a href="${url}" class="text-blue-500" target="_blank" rel="noopener noreferrer">${url}</a>`;
-            });
-            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-            html = html.replace(/_(.*?)_/g, '<em>$1</em>');
-            html = html.replace(/`(.*?)`/g, '<code>$1</code>');
-
-            const p = document.createElement('p');
-            p.className = 'content-p';
-            p.innerHTML = html;
-            container.appendChild(p);
-          }
-        });
-        return container;
-      };
-
-      const updateCardContent = (cardId, newContent) => {
-        const card = board.columns.flatMap(c => c.cards).find(card => card.id === cardId);
-        if (!card) return;
-
-        card.content = newContent;
-        saveToLocalStorage();
-
-        const cardElement = document.getElementById(cardId);
-        if (!cardElement) return;
-
-        const contentContainer = cardElement.querySelector('.content-container');
-        if (!contentContainer) return;
-
-        const oldContentEl = contentContainer.querySelector('.content-editable, .card-textarea');
-        if (!oldContentEl) return;
-
-        const newContentEl = renderContent(card.content, card.id);
-        newContentEl.className = 'content-editable';
-
-        newContentEl.onclick = (e) => {
-          if (e.target.tagName === 'INPUT') return;
-          editCard(card, cardElement);
-        };
-
-        oldContentEl.replaceWith(newContentEl);
-      };
-
-      const addCardToColumn = (columnId, cardContent = '') => {
-        const column = board.columns.find(col => col.id === columnId);
-        if (!column) return null;
-
-        const newCard = {
-          id: 'card-' + Date.now(),
-          content: cardContent || '',
-        };
-
-        column.cards.push(newCard);
-        saveToLocalStorage();
-
-        const columnElement = document.getElementById(columnId);
-        const cardsContainer = columnElement.querySelector('.kanban-cards');
-        const newCardElement = createCardElement(newCard);
-        cardsContainer.appendChild(newCardElement);
-
-        return newCard;
-      };
-
-      const deleteCard = (cardId) => {
-        let cardFound = false;
-
-        board.columns.forEach(col => {
-          const cardIndex = col.cards.findIndex(c => c.id === cardId);
-          if (cardIndex !== -1) {
-            col.cards.splice(cardIndex, 1);
-            cardFound = true;
-          }
-        });
-
-        if (cardFound) {
-          saveToLocalStorage();
-
-          const cardElement = document.getElementById(cardId);
-          if (cardElement) {
-            cardElement.remove();
-          }
+      handleDragEnd(e) {
+        e.target.classList.remove('dragging', 'inactive-card');
+        const allCards = document.querySelectorAll('.card');
+        for (let i = 0; i < allCards.length; i++) {
+          allCards[i].classList.remove('dragging', 'inactive-card');
         }
-
-        return cardFound;
-      };
-
-      const updateCardPosition = (cardData, newColumnId, insertBeforeCardId = null) => {
-        const oldColumn = board.columns.find(col => col.cards.some(c => c.id === cardData.id));
-        if (oldColumn) {
-          oldColumn.cards = oldColumn.cards.filter(c => c.id !== cardData.id);
+        const markers = document.querySelectorAll('.drop-marker');
+        for (let i = 0; i < markers.length; i++) {
+          markers[i].remove();
         }
+        this.state.draggedCard = null;
+        this.state.draggedFromColumn = null;
+      }
 
-        const newColumn = board.columns.find(col => col.id === newColumnId);
-        if (!newColumn) return;
-
-        if (insertBeforeCardId) {
-          const targetIndex = newColumn.cards.findIndex(c => c.id === insertBeforeCardId);
-          newColumn.cards.splice(targetIndex, 0, cardData);
-        } else {
-          newColumn.cards.push(cardData);
-        }
-
-        saveToLocalStorage();
-
-        const oldCardElement = document.getElementById(cardData.id);
-        const newColumnElement = document.getElementById(newColumnId);
-        const newCardsContainer = newColumnElement.querySelector('.kanban-cards');
-
-        if (oldCardElement) {
-          oldCardElement.remove();
-        }
-
-        const newCardElement = createCardElement(cardData);
-
-        if (insertBeforeCardId) {
-          const beforeElement = document.getElementById(insertBeforeCardId);
-          if (beforeElement) {
-            beforeElement.before(newCardElement);
-          } else {
-            newCardsContainer.appendChild(newCardElement);
-          }
-        } else {
-          newCardsContainer.appendChild(newCardElement);
-        }
-      };
-
-      const editCard = (card, cardWrapper) => {
-        const deleteBtn = cardWrapper.querySelector('.delete-btn');
-        const contentEl = cardWrapper.querySelector('.content-editable');
-
-        if (!contentEl) return;
-
-        deleteBtn.style.display = 'none';
-
-        // Add edit indicator
-        const editIndicator = document.createElement('div');
-        editIndicator.className = 'edit-indicator';
-        editIndicator.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-</svg>`;
-        cardWrapper.appendChild(editIndicator);
-
-        const textarea = document.createElement('textarea');
-        textarea.className = 'card-textarea';
-        textarea.value = card.content;
-
-        const autoResize = () => {
-          textarea.style.height = 'auto';
-          textarea.style.height = textarea.scrollHeight + 'px';
-        };
-        textarea.addEventListener('input', autoResize);
-
-        textarea.onblur = () => {
-          const newContent = textarea.value.trim();
-          if (newContent && newContent !== card.content) {
-            updateCardContent(card.id, newContent);
-          } else {
-            const newContentEl = renderContent(card.content, card.id);
-            newContentEl.className = 'content-editable';
-            newContentEl.onclick = (e) => {
-              if (e.target.tagName === 'INPUT') return;
-              editCard(card, cardWrapper);
-            };
-            textarea.replaceWith(newContentEl);
-          }
-          deleteBtn.style.display = '';
-          // Remove edit indicator
-          const indicator = cardWrapper.querySelector('.edit-indicator');
-          if (indicator) indicator.remove();
-        };
-
-        textarea.onkeydown = (e) => {
-          if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-            e.preventDefault();
-            e.stopPropagation();
-            textarea.blur();
-            return false;
-          }
-
-          // Auto-continue lists on Enter
-          if (e.key === 'Enter' && !e.shiftKey && !e.metaKey && !e.ctrlKey) {
-            const cursorPos = textarea.selectionStart;
-            const textBeforeCursor = textarea.value.substring(0, cursorPos);
-            const currentLineStart = textBeforeCursor.lastIndexOf('\n') + 1;
-            const currentLine = textBeforeCursor.substring(currentLineStart);
-
-            // Check for checkbox
-            const checkboxMatch = currentLine.match(/^- \[(x| )\] /);
-            if (checkboxMatch) {
-              e.preventDefault();
-              const textAfterCursor = textarea.value.substring(cursorPos);
-              const newText = textBeforeCursor + '\n- [ ] ' + textAfterCursor;
-              textarea.value = newText;
-              const newCursorPos = cursorPos + 7; // \n + "- [ ] " = 7 chars
-              textarea.selectionStart = textarea.selectionEnd = newCursorPos;
-              autoResize();
-              return;
-            }
-
-            // Check for bullet point
-            const bulletMatch = currentLine.match(/^- /);
-            if (bulletMatch) {
-              e.preventDefault();
-              const textAfterCursor = textarea.value.substring(cursorPos);
-              const newText = textBeforeCursor + '\n- ' + textAfterCursor;
-              textarea.value = newText;
-              const newCursorPos = cursorPos + 3; // \n + "- " = 3 chars
-              textarea.selectionStart = textarea.selectionEnd = newCursorPos;
-              autoResize();
-              return;
-            }
-          }
-        };
-
-        contentEl.replaceWith(textarea);
-        textarea.focus();
-        autoResize();
-      };
-
-      // --- RENDERING FUNCTIONS ---
-      const renderBoard = () => {
-        boardContainer.innerHTML = '';
-        board.columns.forEach(column => {
-          const columnElement = createColumnElement(column);
-          boardContainer.appendChild(columnElement);
-        });
-
-        setTimeout(() => {
-          calculateColumnWidths();
-        }, 100);
-      };
-
-      const createColumnElement = (column) => {
-        const col = document.createElement('div');
-        col.id = column.id;
-        col.className = 'kanban-column';
-        col.dataset.columnId = column.id;
-
-        if (column.isCollapsed) {
-          col.classList.add('collapsed');
-        }
-
-        const titleContainer = document.createElement('div');
-        titleContainer.className = 'column-title-container';
-
-        const collapseBtn = document.createElement('button');
-        collapseBtn.className = 'collapse-btn';
-        if (column.isCollapsed) {
-          collapseBtn.classList.add('collapsed');
-        }
-
-        const arrowSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        arrowSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-        arrowSvg.setAttribute('viewBox', '0 0 20 20');
-        arrowSvg.setAttribute('fill', 'currentColor');
-        const arrowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        arrowPath.setAttribute('fill-rule', 'evenodd');
-        arrowPath.setAttribute('d', 'M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z');
-        arrowPath.setAttribute('clip-rule', 'evenodd');
-        arrowSvg.appendChild(arrowPath);
-        collapseBtn.appendChild(arrowSvg);
-
-        collapseBtn.onclick = () => {
-          column.isCollapsed = !column.isCollapsed;
-          saveToLocalStorage();
-          renderBoard();
-        };
-
-        const title = document.createElement('textarea');
-        title.className = 'column-title-text';
-        title.value = column.title;
-        title.dataset.columnId = column.id;
-        title.rows = 1;
-        title.style.resize = 'none';
-        title.style.overflow = 'hidden';
-
-        title.onblur = () => {
-          const newTitle = title.value.trim();
-          if (newTitle && newTitle.length < 100 && !newTitle.includes('\n')) {
-            column.title = newTitle;
-            saveToLocalStorage();
-          } else {
-            title.value = column.title;
-          }
-        };
-
-        title.onkeydown = (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            title.blur();
-          }
-        };
-
-        title.oninput = () => {
-          title.style.height = 'auto';
-          title.style.height = title.scrollHeight + 'px';
-        };
-
-        titleContainer.appendChild(collapseBtn);
-        titleContainer.appendChild(title);
-        col.appendChild(titleContainer);
-
-        const cardsContainer = document.createElement('div');
-        cardsContainer.className = 'kanban-cards';
-        cardsContainer.dataset.columnId = column.id;
-        col.appendChild(cardsContainer);
-
-        if (column.isCollapsed) {
-          cardsContainer.style.display = 'none';
-        }
-
-        column.cards.forEach(card => {
-          const cardElement = createCardElement(card);
-          cardsContainer.appendChild(cardElement);
-        });
-
-        col.addEventListener('dragover', (e) => {
-          e.preventDefault();
-
-          document.querySelectorAll('.drop-marker').forEach(marker => marker.remove());
-
-          const cardsContainer = col.querySelector('.kanban-cards');
-          const afterElement = getDragAfterElement(cardsContainer, e.clientY);
-
-          const marker = document.createElement('div');
-          marker.classList.add('drop-marker');
-
-          if (afterElement) {
-            afterElement.before(marker);
-          } else {
-            cardsContainer.appendChild(marker);
-          }
-        });
-
-        col.addEventListener('drop', handleDrop);
-
-        return col;
-      };
-
-      const createCardElement = (card) => {
-        const cardWrapper = document.createElement('div');
-        cardWrapper.id = card.id;
-        cardWrapper.draggable = true;
-        cardWrapper.dataset.cardId = card.id;
-        cardWrapper.className = 'kanban-card';
-
-        const contentContainer = document.createElement('div');
-        contentContainer.className = 'content-container';
-
-        const handle = document.createElement('div');
-        handle.className = 'drag-handle';
-        cardWrapper.appendChild(handle);
-
-        const contentEl = renderContent(card.content, card.id);
-        contentEl.className = 'content-editable';
-        contentContainer.appendChild(contentEl);
-
-        cardWrapper.appendChild(contentContainer);
-
-        const deleteBtn = document.createElement('button');
-        deleteBtn.className = 'delete-btn';
-        deleteBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 20 20" fill="currentColor">
-  <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
-</svg>`;
-        deleteBtn.onclick = () => {
-          cardToDeleteId = card.id;
-          deleteModal.classList.remove('hidden');
-        };
-        cardWrapper.appendChild(deleteBtn);
-
-        contentEl.onclick = (e) => {
-          if (e.target.tagName === 'INPUT') return;
-          editCard(card, cardWrapper);
-        };
-
-        cardWrapper.addEventListener('dragstart', (e) => {
-          board.columns.forEach(col => {
-            const foundCard = col.cards.find(c => c.id === card.id);
-            if (foundCard) {
-              draggedCardData = { ...foundCard };
-            }
-          });
-          e.dataTransfer.effectAllowed = 'move';
-          cardWrapper.classList.add('dragging', 'inactive-card');
-        });
-
-        cardWrapper.addEventListener('dragend', () => {
-          document.querySelectorAll('.kanban-card').forEach(c => c.classList.remove('dragging', 'inactive-card'));
-          document.querySelectorAll('.drop-marker').forEach(marker => marker.remove());
-        });
-
-        return cardWrapper;
-      };
-
-      // --- DRAG & DROP LOGIC ---
-      const handleDrop = (e) => {
-        e.preventDefault();
-        const targetColumnElement = e.target.closest('.kanban-column');
-        if (!targetColumnElement || !draggedCardData) return;
-
-        const newColumn = board.columns.find(col => col.id === targetColumnElement.dataset.columnId);
-        if (!newColumn || newColumn.isCollapsed) return;
-
-        targetColumnElement.classList.remove('drop-highlight');
-
-        const cardsContainer = targetColumnElement.querySelector('div.kanban-cards');
-        const marker = cardsContainer ? cardsContainer.querySelector('.drop-marker') : null;
-        const afterElement = marker ? marker.nextElementSibling : null;
-        const insertBeforeCardId = afterElement ? afterElement.dataset.cardId : null;
-
-        updateCardPosition(draggedCardData, newColumn.id, insertBeforeCardId);
-
-        draggedCardData = null;
-
-        document.querySelectorAll('.kanban-card').forEach(c => c.classList.remove('dragging', 'inactive-card'));
-        document.querySelectorAll('.drop-marker').forEach(marker => marker.remove());
-      };
-
-      const getDragAfterElement = (container, y) => {
-        const draggableElements = [...container.querySelectorAll('.kanban-card:not(.dragging)')];
+      getDragAfterElement(container, y) {
+        const draggableElements = container.querySelectorAll('.card:not(.dragging)');
         let result = null;
         let closestOffset = Number.POSITIVE_INFINITY;
-        for (const element of draggableElements) {
+        
+        for (let i = 0; i < draggableElements.length; i++) {
+          const element = draggableElements[i];
           const rect = element.getBoundingClientRect();
           const offset = rect.top - y;
           if (offset > 0 && offset < closestOffset) {
@@ -1469,200 +483,405 @@
           }
         }
         return result;
-      };
+      }
 
-      // --- EVENT LISTENERS ---
-      const adjustTitleWidth = () => {
-        const span = document.createElement('span');
-        span.style.font = window.getComputedStyle(appTitleElement).font;
-        span.style.fontSize = window.getComputedStyle(appTitleElement).fontSize;
-        span.style.fontWeight = window.getComputedStyle(appTitleElement).fontWeight;
-        span.style.visibility = 'hidden';
-        span.style.position = 'absolute';
-        span.style.whiteSpace = 'pre';
-        span.textContent = appTitleElement.value || 'My Kanban Board';
-        document.body.appendChild(span);
-        const textWidth = span.offsetWidth;
-        document.body.removeChild(span);
+      handleDragOverColumn(e, column) {
+        e.preventDefault();
+        e.stopPropagation();
 
-        appTitleElement.style.width = (textWidth + 16) + 'px';
-      };
-
-      const applyTheme = (themeSetting) => {
-        localStorage.setItem('kb_theme_setting', themeSetting);
-
-        if (themeSetting === 'system') {
-          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
-        } else {
-          document.documentElement.setAttribute('data-theme', themeSetting);
+        if (!this.state.draggedCard) {
+          return;
         }
 
-        saveToLocalStorage();
-        updateThemeButtons();
-      };
-
-      const updateThemeButtons = () => {
-        const themeSetting = localStorage.getItem('kb_theme_setting') || 'system';
-
-        themeLightBtn.classList.remove('active');
-        themeDarkBtn.classList.remove('active');
-        themeSystemBtn.classList.remove('active');
-
-        if (themeSetting === 'light') {
-          themeLightBtn.classList.add('active');
-        } else if (themeSetting === 'dark') {
-          themeDarkBtn.classList.add('active');
-        } else {
-          themeSystemBtn.classList.add('active');
+        const markers = document.querySelectorAll('.drop-marker');
+        for (let i = 0; i < markers.length; i++) {
+          markers[i].remove();
         }
-      };
 
-      appTitleElement.onblur = () => {
-        const newTitle = appTitleElement.value.trim();
-        if (newTitle && newTitle.length < 100 && !newTitle.includes('\n')) {
-          saveToLocalStorage();
+        const columnEl = document.getElementById('column-' + column.id);
+        if (!columnEl) return;
+        
+        const cardsContainer = columnEl.querySelector('.cards-container');
+        if (!cardsContainer) return;
+        
+        const afterElement = this.getDragAfterElement(cardsContainer, e.clientY);
+
+        const marker = document.createElement('div');
+        marker.classList.add('drop-marker');
+
+        if (afterElement) {
+          cardsContainer.insertBefore(marker, afterElement);
         } else {
-          const storedState = localStorage.getItem(STORAGE_KEY);
-          if (storedState) {
-            const appState = JSON.parse(storedState);
-            if (appState.title) {
-              appTitleElement.value = appState.title;
+          cardsContainer.appendChild(marker);
+        }
+      }
+
+      handleDropOnColumn(e, targetColumn) {
+        e.preventDefault();
+        
+        if (!this.state.draggedCard) {
+          return;
+        }
+
+        const columnEl = document.getElementById('column-' + targetColumn.id);
+        const cardsContainer = columnEl.querySelector('.cards-container');
+        const marker = cardsContainer.querySelector('.drop-marker');
+        const afterElement = marker ? marker.nextElementSibling : null;
+
+        const sourceColumn = this.state.draggedFromColumn;
+        const draggedCard = this.state.draggedCard;
+
+        sourceColumn.cards = sourceColumn.cards.filter(function(c) {
+          return c.id !== draggedCard.id;
+        });
+
+        if (afterElement) {
+          const afterCardId = parseInt(afterElement.getAttribute('data-card-id'));
+          let targetIndex = -1;
+          for (let i = 0; i < targetColumn.cards.length; i++) {
+            if (targetColumn.cards[i].id === afterCardId) {
+              targetIndex = i;
+              break;
             }
           }
+          targetColumn.cards.splice(targetIndex, 0, draggedCard);
+        } else {
+          targetColumn.cards.push(draggedCard);
         }
-      };
 
-      appTitleElement.onkeydown = (e) => {
+        this.state.draggedCard = null;
+        this.state.draggedFromColumn = null;
+
+        this.saveToStorage();
+        this.render();
+      }
+
+      renderMarkdown(text, cardId) {
+        const lines = text.split('\n');
+        let html = '';
+        
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const trimmed = line.trim();
+          if (trimmed.startsWith('- [x]') || trimmed.startsWith('-[x]')) {
+            const content = line.replace(/^-?\s*\[x\]\s*/, '');
+            html += '<div><input type="checkbox" checked data-card-id="' + cardId + '" data-line="' + i + '">' + this.processUrls(this.escapeHtml(content)) + '</div>';
+          } else if (trimmed.startsWith('- [ ]') || trimmed.startsWith('-[ ]')) {
+            const content = line.replace(/^-?\s*\[\s*\]\s*/, '');
+            html += '<div><input type="checkbox" data-card-id="' + cardId + '" data-line="' + i + '">' + this.processUrls(this.escapeHtml(content)) + '</div>';
+          } else if (trimmed.startsWith('-')) {
+            const content = line.replace(/^-\s*/, '');
+            html += '<ul><li>' + this.processBold(this.processUrls(this.escapeHtml(content))) + '</li></ul>';
+          } else {
+            html += '<div>' + (this.processBold(this.processUrls(this.escapeHtml(line))) || '<br>') + '</div>';
+          }
+        }
+        
+        return html;
+      }
+
+      processBold(text) {
+        return text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      }
+
+      processUrls(text) {
+        const urlRegex = /(https?:\/\/[^\s<]+)/g;
+        return text.replace(urlRegex, '<a href="$1" target="_blank">$1</a>');
+      }
+
+      escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      handleCardClick(card) {
+        card.editing = true;
+        this.render();
+        const self = this;
+        setTimeout(function() {
+          const textarea = document.querySelector('textarea[data-card-id="' + card.id + '"]');
+          if (textarea) {
+            textarea.focus();
+            self.autoResize(textarea);
+          }
+        }, 0);
+      }
+
+      handleCardBlur(card) {
+        card.editing = false;
+        this.saveToStorage();
+        this.render();
+      }
+
+      handleCardKeydown(e, card) {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+          e.preventDefault();
+          card.editing = false;
+          this.saveToStorage();
+          this.render();
+          return;
+        }
+
+        if (e.key === 'Enter') {
+          const textarea = e.target;
+          const cursorPos = textarea.selectionStart;
+          const textBefore = textarea.value.substring(0, cursorPos);
+          const lastLineStart = textBefore.lastIndexOf('\n') + 1;
+          const currentLine = textBefore.substring(lastLineStart);
+
+          let prefix = '';
+          if (currentLine.match(/^-\s*\[x\]\s*/)) {
+            prefix = '- [x] ';
+          } else if (currentLine.match(/^-\s*\[\s*\]\s*/)) {
+            prefix = '- [ ] ';
+          } else if (currentLine.match(/^-\s+/)) {
+            prefix = '- ';
+          }
+
+          if (prefix) {
+            e.preventDefault();
+            const textAfter = textarea.value.substring(cursorPos);
+            textarea.value = textBefore + '\n' + prefix + textAfter;
+            textarea.selectionStart = textarea.selectionEnd = cursorPos + prefix.length + 1;
+            card.content = textarea.value;
+            this.autoResize(textarea);
+          }
+        }
+      }
+
+      autoResize(textarea) {
+        textarea.style.height = 'auto';
+        textarea.style.height = textarea.scrollHeight + 'px';
+      }
+
+      handleInput(e, card) {
+        card.content = e.target.value;
+        this.autoResize(e.target);
+      }
+
+      handleTitleInput(e) {
+        this.state.boardTitle = e.target.value.replace(/\n/g, '');
+        this.autoResize(e.target);
+        this.saveToStorage();
+      }
+
+      handleColumnTitleInput(e, column) {
+        column.title = e.target.value.replace(/\n/g, '');
+        this.autoResize(e.target);
+        this.saveToStorage();
+      }
+
+      handleCheckboxChange(cardId, lineIndex, checked) {
+        let column, card;
+        for (let i = 0; i < this.state.columns.length; i++) {
+          const col = this.state.columns[i];
+          card = col.cards.find(c => c.id === cardId);
+          if (card) {
+            column = col;
+            break;
+          }
+        }
+
+        if (card) {
+          const lines = card.content.split('\n');
+          if (lineIndex < lines.length) {
+            const line = lines[lineIndex];
+            if (checked) {
+              lines[lineIndex] = line.replace(/^(-?\s*)\[\s*\]/, '$1[x]');
+            } else {
+              lines[lineIndex] = line.replace(/^(-?\s*)\[x\]/, '$1[ ]');
+            }
+            card.content = lines.join('\n');
+            this.saveToStorage();
+            this.render();
+          }
+        }
+      }
+
+      handleTitleKeydown(e) {
         if (e.key === 'Enter') {
           e.preventDefault();
-          appTitleElement.blur();
         }
-      };
+      }
 
-      appTitleElement.oninput = () => {
-        adjustTitleWidth();
-      };
-
-      addCardBtn.addEventListener('click', () => {
-        const newCard = addCardToColumn(board.columns[0].id);
-        if (newCard) {
-          setTimeout(() => {
-            const cardElement = document.getElementById(newCard.id);
-            if (cardElement) {
-              const card = board.columns[0].cards.find(c => c.id === newCard.id);
-              if (card) {
-                editCard(card, cardElement);
-              }
+      render() {
+        const app = document.getElementById('app');
+        const self = this;
+        
+        let columnsHtml = '';
+        for (let i = 0; i < this.state.columns.length; i++) {
+          const column = this.state.columns[i];
+          let cardsHtml = '';
+          for (let j = 0; j < column.cards.length; j++) {
+            const card = column.cards[j];
+            cardsHtml += '<div class="card ' + (card.editing ? 'editing' : '') + '" data-card-id="' + card.id + '" data-column-id="' + column.id + '" draggable="' + (!card.editing) + '">';
+            cardsHtml += '<button class="delete-btn" data-card-id="' + card.id + '" data-column-id="' + column.id + '">×</button>';
+            
+            if (!card.editing) {
+              cardsHtml += '<div class="card-content">' + this.renderMarkdown(card.content, card.id) + '</div>';
             }
-            calculateColumnWidths();
-          }, 50);
+            
+            if (card.editing) {
+              cardsHtml += '<textarea class="card-textarea" data-card-id="' + card.id + '" rows="1">' + card.content + '</textarea>';
+            }
+            
+            cardsHtml += '</div>';
+          }
+          
+          columnsHtml += '<div id="column-' + column.id + '" class="column ' + (column.collapsed ? 'collapsed' : '') + '" data-column-id="' + column.id + '">';
+          columnsHtml += '<div class="column-header">';
+          columnsHtml += '<textarea class="column-title" data-column-id="' + column.id + '" rows="1">' + column.title + '</textarea>';
+          columnsHtml += '<button class="collapse-btn" data-column-id="' + column.id + '">▼</button>';
+          columnsHtml += '</div>';
+          columnsHtml += '<div class="cards-container" data-column-id="' + column.id + '">' + cardsHtml + '</div>';
+          columnsHtml += '</div>';
         }
-      });
 
-      document.addEventListener('keydown', (e) => {
-        if ((e.metaKey || e.ctrlKey) && e.key === '.') {
-          e.preventDefault();
-          const newCard = addCardToColumn(board.columns[0].id);
-          if (newCard) {
-            setTimeout(() => {
-              const cardElement = document.getElementById(newCard.id);
-              if (cardElement) {
-                const card = board.columns[0].cards.find(c => c.id === newCard.id);
-                if (card) {
-                  editCard(card, cardElement);
-                }
+        let modalHtml = '';
+        if (this.state.deleteModal.show) {
+          modalHtml = '<div class="modal" id="delete-modal">';
+          modalHtml += '<div class="modal-content">';
+          modalHtml += '<p>Are you sure you want to delete this card?</p>';
+          modalHtml += '<div class="modal-buttons">';
+          modalHtml += '<button class="no-btn" id="cancel-delete">No</button>';
+          modalHtml += '<button class="yes-btn" id="confirm-delete">Yes</button>';
+          modalHtml += '</div></div></div>';
+        }
+
+        app.innerHTML = '<div class="header-container">' +
+          '<textarea class="board-title" rows="1" id="board-title-input">' + this.state.boardTitle + '</textarea>' +
+          '<button class="add-card-btn" id="add-card-btn">+</button>' +
+          '</div>' +
+          '<div class="columns" id="columns-container">' + columnsHtml + '</div>' + modalHtml;
+        this.attachEventListeners();
+      }
+
+      attachEventListeners() {
+        const self = this;
+
+        const boardTitle = document.getElementById('board-title-input');
+        if (boardTitle) {
+          boardTitle.addEventListener('input', function(e) { self.handleTitleInput(e); });
+          boardTitle.addEventListener('keydown', function(e) { self.handleTitleKeydown(e); });
+          this.autoResize(boardTitle);
+        }
+
+        const addBtn = document.getElementById('add-card-btn');
+        if (addBtn) {
+          addBtn.addEventListener('click', function() { self.addCard(); });
+        }
+
+        const columnTitles = document.querySelectorAll('.column-title');
+        for (let i = 0; i < columnTitles.length; i++) {
+          const textarea = columnTitles[i];
+          const columnId = parseInt(textarea.getAttribute('data-column-id'));
+          const column = this.state.columns.find(c => c.id === columnId);
+          textarea.addEventListener('input', function(e) { self.handleColumnTitleInput(e, column); });
+          textarea.addEventListener('keydown', function(e) { self.handleTitleKeydown(e); });
+          this.autoResize(textarea);
+        }
+
+        const collapseBtns = document.querySelectorAll('.collapse-btn');
+        for (let i = 0; i < collapseBtns.length; i++) {
+          const btn = collapseBtns[i];
+          const columnId = parseInt(btn.getAttribute('data-column-id'));
+          btn.addEventListener('click', function() { self.toggleCollapse(columnId); });
+        }
+
+        const containers = document.querySelectorAll('.cards-container');
+        for (let i = 0; i < containers.length; i++) {
+          const container = containers[i];
+          const columnId = parseInt(container.getAttribute('data-column-id'));
+          const column = this.state.columns.find(function(c) { return c.id === columnId; });
+          if (column) {
+            container.addEventListener('dragover', function(e) { self.handleDragOverColumn(e, column); });
+            container.addEventListener('drop', function(e) { self.handleDropOnColumn(e, column); });
+          }
+        }
+
+        const cards = document.querySelectorAll('.card');
+        for (let i = 0; i < cards.length; i++) {
+          const cardEl = cards[i];
+          const cardId = parseInt(cardEl.getAttribute('data-card-id'));
+          const columnId = parseInt(cardEl.getAttribute('data-column-id'));
+          const column = this.state.columns.find(c => c.id === columnId);
+          const card = column.cards.find(c => c.id === cardId);
+
+          if (!card.editing) {
+            cardEl.addEventListener('click', function(e) {
+              if (!e.target.classList.contains('delete-btn') && e.target.type !== 'checkbox') {
+                self.handleCardClick(card);
               }
-              calculateColumnWidths();
-            }, 50);
+            });
           }
+
+          cardEl.addEventListener('dragstart', function(e) { self.handleDragStart(e, card, column); });
+          cardEl.addEventListener('dragend', function(e) { self.handleDragEnd(e); });
         }
-      });
 
-      confirmDeleteBtn.addEventListener('click', () => {
-        if (cardToDeleteId) {
-          const deleted = deleteCard(cardToDeleteId);
-          cardToDeleteId = null;
-          deleteModal.classList.add('hidden');
-
-          if (!deleted) {
-            renderBoard();
+        const cardTextareas = document.querySelectorAll('.card-textarea');
+        for (let i = 0; i < cardTextareas.length; i++) {
+          const textarea = cardTextareas[i];
+          const cardId = parseInt(textarea.getAttribute('data-card-id'));
+          let column, card;
+          for (let j = 0; j < this.state.columns.length; j++) {
+            const col = this.state.columns[j];
+            card = col.cards.find(c => c.id === cardId);
+            if (card) {
+              column = col;
+              break;
+            }
           }
+
+          textarea.addEventListener('input', function(e) { self.handleInput(e, card); });
+          textarea.addEventListener('blur', function() { self.handleCardBlur(card); });
+          textarea.addEventListener('keydown', function(e) { self.handleCardKeydown(e, card); });
+          this.autoResize(textarea);
         }
-      });
 
-      cancelDeleteBtn.addEventListener('click', () => {
-        cardToDeleteId = null;
-        deleteModal.classList.add('hidden');
-      });
-
-      settingsBtn.addEventListener('click', () => {
-        settingsModal.classList.remove('hidden');
-        updateThemeButtons();
-        // Update version display
-        document.getElementById('app-version').textContent = APP_VERSION;
-      });
-
-      themeLightBtn.addEventListener('click', () => applyTheme('light'));
-      themeDarkBtn.addEventListener('click', () => applyTheme('dark'));
-      themeSystemBtn.addEventListener('click', () => applyTheme('system'));
-
-      strikethroughCheckbox.addEventListener('change', () => {
-        saveToLocalStorage();
-        renderBoard();
-      });
-
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-        const themeSetting = localStorage.getItem('kb_theme_setting') || 'system';
-        if (themeSetting === 'system') {
-          document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+        const deleteBtns = document.querySelectorAll('.delete-btn');
+        for (let i = 0; i < deleteBtns.length; i++) {
+          const btn = deleteBtns[i];
+          const cardId = parseInt(btn.getAttribute('data-card-id'));
+          const columnId = parseInt(btn.getAttribute('data-column-id'));
+          btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            self.deleteCard(columnId, cardId);
+          });
         }
-      });
 
-      closeSettingsBtn.addEventListener('click', () => {
-        settingsModal.classList.add('hidden');
-      });
-
-      exportBtn.addEventListener('click', () => {
-        exportToJSON();
-      });
-
-      importBtn.addEventListener('click', () => {
-        importFileInput.click();
-      });
-
-      importFileInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (file) {
-          importFromJSON(file);
+        const checkboxes = document.querySelectorAll('.card-content input[type="checkbox"]');
+        for (let i = 0; i < checkboxes.length; i++) {
+          const checkbox = checkboxes[i];
+          const cardId = parseInt(checkbox.getAttribute('data-card-id'));
+          const lineIndex = parseInt(checkbox.getAttribute('data-line'));
+          checkbox.addEventListener('change', function(e) {
+            self.handleCheckboxChange(cardId, lineIndex, e.target.checked);
+          });
         }
-        e.target.value = '';
-      });
 
-      confirmImportBtn.addEventListener('click', () => {
-        applyImport();
-      });
+        const confirmBtn = document.getElementById('confirm-delete');
+        const cancelBtn = document.getElementById('cancel-delete');
+        const modal = document.getElementById('delete-modal');
+        
+        if (confirmBtn) {
+          confirmBtn.addEventListener('click', function() { self.confirmDelete(); });
+        }
+        if (cancelBtn) {
+          cancelBtn.addEventListener('click', function() { self.cancelDelete(); });
+        }
+        if (modal) {
+          modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+              self.cancelDelete();
+            }
+          });
+        }
+      }
+    }
 
-      cancelImportBtn.addEventListener('click', () => {
-        pendingImportData = null;
-        importWarningModal.classList.add('hidden');
-      });
-
-      window.addEventListener('resize', handleResize);
-
-      loadFromLocalStorage();
-
-      const themeSetting = localStorage.getItem('kb_theme_setting') || 'system';
-      applyTheme(themeSetting);
-
-      renderBoard();
-      adjustTitleWidth();
-
-      setTimeout(() => {
-        isInitialized = true;
-      }, 200);
-    });
+    new KanbanApp();
   </script>
 </body>
-
 </html>
