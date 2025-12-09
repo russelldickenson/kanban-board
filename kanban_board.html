@@ -1,4 +1,3 @@
-<!-- Kanban board - version 1.0.9 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,7 +25,7 @@
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
       padding: 30px 50px;
-      background: #f5f5f5;
+      background: var(--pageBg);
       display: flex;
       flex-direction: column;
     }
@@ -43,7 +42,7 @@
       font-size: 28px;
       font-weight: bold;
       border: none;
-      background: transparent;
+      background: var(--transparent);
       flex: 1;
       resize: none;
       overflow: hidden;
@@ -51,7 +50,6 @@
     }
 
     .board-title:focus {
-      /* outline: 2px solid #4CAF50; */
       border-radius: 4px;
     }
 
@@ -66,18 +64,18 @@
     .add-card-btn {
       width: 40px;
       height: 40px;
-      background: #4CAF50;
-      color: white;
+      background: var(--btnAddBg);
+      color: var(--btnAddText);
       border: none;
       border-radius: 4px;
       cursor: pointer;
       font-size: 20px;
       font-weight: bold;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 2px 6px var(--shadowMedium);
     }
 
     .add-card-btn:hover {
-      background: #45a049;
+      background: var(--btnAddBgHover);
     }
 
     .columns {
@@ -94,7 +92,7 @@
       transition: all 0.3s ease;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 2px 4px var(--shadowLight);
       border-radius: 4px;
     }
 
@@ -104,7 +102,7 @@
     }
 
     .column-header {
-      background: #e0e0e0;
+      background: var(--columnHeaderBg);
       padding: 12px;
       border-radius: 4px 4px 0 0;
       display: flex;
@@ -123,7 +121,7 @@
     .column-title {
       flex: 1;
       border: none;
-      background: transparent;
+      background: var(--transparent);
       font-weight: bold;
       font-size: 16px;
       resize: none;
@@ -133,12 +131,11 @@
     }
 
     .column-title:focus {
-      /* outline: 2px solid #4CAF50; */
       border-radius: 2px;
     }
 
     .collapse-btn {
-      background: transparent;
+      background: var(--transparent);
       border: none;
       cursor: pointer;
       font-size: 16px;
@@ -151,7 +148,7 @@
     }
 
     .cards-container {
-      background: #eeeeee;
+      background: var(--columnBodyBg);
       min-height: 100px;
       padding: 15px;
       border-radius: 0 0 4px 4px;
@@ -164,7 +161,7 @@
     }
 
     .card {
-      background: #fffacd;
+      background: var(--cardBg);
       font-size: 14px;
       padding: 20px;
       margin-bottom: 20px;
@@ -172,8 +169,8 @@
       cursor: move;
       position: relative;
       word-wrap: break-word;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-      border-left: 8px solid #74D4FF;
+      box-shadow: 0 1px 3px var(--cardShadow);
+      border-left: 8px solid var(--cardBorderLeft);
     }
 
     .card:hover .delete-btn {
@@ -181,16 +178,16 @@
     }
 
     .card.dragging {
-      opacity: 0.5;
+      opacity: var(--cardDragOpacity);
     }
 
     .card.inactive-card {
-      opacity: 0.5;
+      opacity: var(--cardDragOpacity);
     }
 
     .drop-marker {
       height: 3px;
-      background-color: #7fb3d5;
+      background-color: var(--dropMarker);
       border-radius: 9999px;
       margin: 8px 0;
       pointer-events: none;
@@ -231,18 +228,18 @@
     }
 
     .card-content a {
-      color: #268bd2;
+      color: var(--linkColor);
       text-decoration: underline;
     }
 
     .card-content a:hover {
-      color: #1c6ea4;
+      color: var(--linkColorHover);
     }
 
     .card-textarea {
       width: 100%;
       border: none;
-      background: transparent;
+      background: var(--transparent);
       resize: none;
       font-family: inherit;
       font-size: inherit;
@@ -256,8 +253,8 @@
       position: absolute;
       top: 4px;
       right: 4px;
-      background: #f44336;
-      color: white;
+      background: var(--btnDeleteBg);
+      color: var(--btnDeleteText);
       border: none;
       width: 24px;
       height: 24px;
@@ -270,7 +267,7 @@
     }
 
     .delete-btn:hover {
-      background: #d32f2f;
+      background: var(--btnDeleteBgHover);
     }
 
     .modal {
@@ -279,7 +276,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(0, 0, 0, 0.5);
+      background: var(--modalOverlay);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -287,7 +284,7 @@
     }
 
     .modal-content {
-      background: white;
+      background: var(--modalBg);
       padding: 24px;
       border-radius: 8px;
       max-width: 400px;
@@ -314,13 +311,13 @@
     }
 
     .modal-buttons .yes-btn {
-      background: #f44336;
-      color: white;
+      background: var(--btnDeleteBg);
+      color: var(--btnDeleteText);
     }
 
     .modal-buttons .no-btn {
-      background: #e0e0e0;
-      color: black;
+      background: var(--modalBtnCancelBg);
+      color: var(--modalBtnCancelText);
     }
   </style>
 </head>
@@ -328,6 +325,65 @@
   <div id="app"></div>
 
   <script>
+    // Theme system
+    const themes = {
+      light: {
+        // Page background
+        pageBg: '#f5f5f5',
+        
+        // Column styling
+        columnHeaderBg: '#e0e0e0',
+        columnBodyBg: '#eeeeee',
+        
+        // Card styling
+        cardBg: '#fffacd',
+        cardBorderLeft: '#74D4FF',
+        cardShadow: 'rgba(0, 0, 0, 0.2)',
+        
+        // Buttons
+        btnAddBg: '#4CAF50',
+        btnAddBgHover: '#45a049',
+        btnAddText: '#ffffff',
+        btnDeleteBg: '#f44336',
+        btnDeleteBgHover: '#d32f2f',
+        btnDeleteText: '#ffffff',
+        
+        // Drag and drop
+        dropMarker: '#7fb3d5',
+        cardDragOpacity: '0.5',
+        
+        // Links
+        linkColor: '#268bd2',
+        linkColorHover: '#1c6ea4',
+        
+        // Modal
+        modalOverlay: 'rgba(0, 0, 0, 0.5)',
+        modalBg: '#ffffff',
+        modalBtnCancelBg: '#e0e0e0',
+        modalBtnCancelText: '#000000',
+        
+        // Shadows (for elevation)
+        shadowLight: 'rgba(0, 0, 0, 0.2)',
+        shadowMedium: 'rgba(0, 0, 0, 0.7)',
+        
+        // Transparent/special
+        transparent: 'transparent'
+      }
+    };
+
+    // Apply theme to CSS
+    function applyTheme(themeName) {
+      const theme = themes[themeName];
+      const root = document.documentElement;
+      
+      for (const [key, value] of Object.entries(theme)) {
+        root.style.setProperty(`--${key}`, value);
+      }
+    }
+
+    // Initialize with light theme
+    applyTheme('light');
+
     // Get board ID from URL query parameter, default to 'default'
     const params = new URLSearchParams(window.location.search);
     const boardId = params.get('board') || 'default';
