@@ -39,8 +39,9 @@
       touch-action: none;
     }
 
+    /* Subtle shadow only, no lift */
     .card:hover {
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.15), 0 2px 5px -1px rgba(0, 0, 0, 0.1);
     }
 
     .dark .card {
@@ -203,6 +204,7 @@
         </div>
         <div class="kanban-col flex-1 p-2 overflow-y-auto space-y-2" id="col-1"></div>
       </div>
+
       <div class="column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-md h-full"
         id="container-col-2">
         <div
@@ -217,6 +219,7 @@
         </div>
         <div class="kanban-col flex-1 p-2 overflow-y-auto space-y-2" id="col-2"></div>
       </div>
+
       <div class="column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-md h-full"
         id="container-col-3">
         <div
@@ -231,6 +234,7 @@
         </div>
         <div class="kanban-col flex-1 p-2 overflow-y-auto space-y-2" id="col-3"></div>
       </div>
+
       <div class="column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-md h-full"
         id="container-col-4">
         <div
@@ -310,32 +314,27 @@
 
     const columns = document.querySelectorAll('.kanban-col');
     const columnContainers = document.querySelectorAll('.column-container');
+    const deleteModal = document.getElementById('delete-modal');
     const settingsModal = document.getElementById('settings-modal');
     const importInput = document.getElementById('import-input');
 
-    // --- Theme Icon Logic ---
+    // Theme Toggle
     function updateThemeUI() {
       const isDark = document.documentElement.classList.contains('dark');
       document.getElementById('theme-toggle-dark-icon').classList.toggle('hidden', isDark);
       document.getElementById('theme-toggle-light-icon').classList.toggle('hidden', !isDark);
     }
-
     document.getElementById('theme-toggle').onclick = () => {
       document.documentElement.classList.toggle('dark');
       localStorage.setItem('color-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
       updateThemeUI();
     };
-
-    if (localStorage.getItem('color-theme') === 'dark') {
-      document.documentElement.classList.add('dark');
-    }
+    if (localStorage.getItem('color-theme') === 'dark') document.documentElement.classList.add('dark');
     updateThemeUI();
 
+    // Shortcuts
     window.addEventListener('keydown', (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === '.') {
-        e.preventDefault();
-        createCard("", document.getElementById('col-1'));
-      }
+      if ((e.metaKey || e.ctrlKey) && e.key === '.') { e.preventDefault(); createCard("", document.getElementById('col-1')); }
     });
 
     function saveToLocalStorage() {
@@ -358,7 +357,6 @@
     function loadFromLocalStorage(providedData = null) {
       const savedData = providedData ? JSON.stringify(providedData) : localStorage.getItem(STORAGE_KEY);
       columns.forEach(col => col.innerHTML = '');
-
       if (savedData) {
         const data = JSON.parse(savedData);
         cardIdCounter = 0;
@@ -389,11 +387,19 @@
       updateCounts();
     }
 
+    document.getElementById('settings-btn').onclick = () => settingsModal.classList.replace('hidden', 'flex');
+    document.getElementById('close-settings').onclick = () => settingsModal.classList.replace('flex', 'hidden');
+    document.getElementById('cancel-delete').onclick = () => deleteModal.classList.replace('hidden', 'flex');
+
+    document.getElementById('confirm-delete').onclick = () => {
+      if (cardToDelete) { cardToDelete.remove(); updateCounts(); saveToLocalStorage(); }
+      deleteModal.classList.replace('flex', 'hidden');
+    };
+
     document.getElementById('reset-board-btn').onclick = () => {
       if (confirm("Reset board?")) { localStorage.removeItem(STORAGE_KEY); location.reload(); }
     };
-    document.getElementById('settings-btn').onclick = () => settingsModal.classList.replace('hidden', 'flex');
-    document.getElementById('close-settings').onclick = () => settingsModal.classList.replace('flex', 'hidden');
+
     document.getElementById('export-btn').onclick = () => {
       const data = saveToLocalStorage();
       const a = document.createElement('a');
@@ -410,9 +416,8 @@
           if (data.app === APP_SIGNATURE && confirm("Replace board content?")) {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
             location.reload();
-          } else { alert("Invalid file signature."); }
+          }
         } catch (err) { alert("Invalid JSON."); }
-        importInput.value = "";
       };
       if (e.target.files[0]) reader.readAsText(e.target.files[0]);
     };
@@ -467,7 +472,7 @@
       const del = document.createElement('button');
       del.className = "absolute top-1 right-1 text-gray-400 hover:text-red-500 hidden group-hover:block px-1 z-10";
       del.innerHTML = '<i class="fa-solid fa-trash-can text-xs"></i>';
-      del.onclick = (e) => { e.stopPropagation(); cardToDelete = card; document.getElementById('delete-modal').classList.replace('hidden', 'flex'); };
+      del.onclick = (e) => { e.stopPropagation(); cardToDelete = card; deleteModal.classList.replace('hidden', 'flex'); };
 
       const content = document.createElement('div');
       content.className = "card-content break-words pointer-events-none";
@@ -507,8 +512,6 @@
       col.ondrop = () => { if (draggedCard) { col.insertBefore(draggedCard, indicator); indicator.remove(); updateCounts(); saveToLocalStorage(); } };
     });
 
-    document.getElementById('confirm-delete').onclick = () => { cardToDelete.remove(); updateCounts(); saveToLocalStorage(); document.getElementById('delete-modal').classList.replace('hidden', 'flex'); };
-    document.getElementById('cancel-delete').onclick = () => document.getElementById('delete-modal').classList.replace('flex', 'hidden');
     document.getElementById('add-card-btn').onclick = () => createCard("", document.getElementById('col-1'));
 
     function updateCounts() { columns.forEach(c => { const b = c.parentElement.querySelector('.count-badge'); if (b) b.innerText = c.children.length; }); }
