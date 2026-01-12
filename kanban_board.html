@@ -7,16 +7,14 @@
   <title>Kanban Board</title>
 
   <link rel="icon"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%233b82f6'/%3E%3Crect x='3' y='3' width='8' height='18' rx='2' ry='2' fill='%23ffffff'/%3E%3Crect x='13' y='3' width='8' height='18' rx='2' ry='2' fill='%23ffffff'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='4' y='5' width='4' height='14' rx='1' fill='white'/%3E%3Crect x='10' y='5' width='4' height='10' rx='1' fill='white'/%3E%3Crect x='16' y='5' width='4' height='14' rx='1' fill='white'/%3E%3C/svg%3E"
     type="image/svg+xml">
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-    }
+    tailwind.config = { darkMode: 'class' }
   </script>
 
   <style>
@@ -36,9 +34,13 @@
     .card {
       background-color: #fffacd;
       border-left: 8px solid #74D4FF;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transition: box-shadow 0.2s ease;
       cursor: grab;
       touch-action: none;
+    }
+
+    .card:hover {
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     }
 
     .dark .card {
@@ -104,6 +106,16 @@
       font-weight: 700;
     }
 
+    .card-content a {
+      color: #3b82f6;
+      text-decoration: underline;
+      pointer-events: auto;
+    }
+
+    .dark .card-content a {
+      color: #60a5fa;
+    }
+
     .column-container {
       transition: all 0.3s ease;
       min-width: 50px;
@@ -142,11 +154,19 @@
 
   <header
     class="bg-white dark:bg-gray-900 shadow-md z-10 shrink-0 h-16 px-6 flex items-center relative justify-between">
-    <button id="theme-toggle"
-      class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 p-2 rounded-lg">
-      <i id="theme-toggle-dark-icon" class="fa-solid fa-moon hidden"></i>
-      <i id="theme-toggle-light-icon" class="fa-solid fa-sun hidden"></i>
-    </button>
+    <div class="flex items-center gap-2">
+      <button id="theme-toggle"
+        class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 p-2 rounded-lg"
+        title="Toggle Dark Mode">
+        <i id="theme-toggle-dark-icon" class="fa-solid fa-moon"></i>
+        <i id="theme-toggle-light-icon" class="fa-solid fa-sun hidden"></i>
+      </button>
+      <button id="settings-btn"
+        class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 p-2 rounded-lg"
+        title="Board Settings">
+        <i class="fa-solid fa-gear"></i>
+      </button>
+    </div>
 
     <div class="flex flex-col items-center absolute left-1/2 -translate-x-1/2">
       <div class="flex items-center gap-3">
@@ -169,7 +189,6 @@
 
   <main class="flex-1 p-4 overflow-x-auto overflow-y-hidden">
     <div class="flex h-full gap-4 min-w-[800px]">
-
       <div class="column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-md h-full"
         id="container-col-1">
         <div
@@ -184,7 +203,6 @@
         </div>
         <div class="kanban-col flex-1 p-2 overflow-y-auto space-y-2" id="col-1"></div>
       </div>
-
       <div class="column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-md h-full"
         id="container-col-2">
         <div
@@ -199,7 +217,6 @@
         </div>
         <div class="kanban-col flex-1 p-2 overflow-y-auto space-y-2" id="col-2"></div>
       </div>
-
       <div class="column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-md h-full"
         id="container-col-3">
         <div
@@ -214,7 +231,6 @@
         </div>
         <div class="kanban-col flex-1 p-2 overflow-y-auto space-y-2" id="col-3"></div>
       </div>
-
       <div class="column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-md h-full"
         id="container-col-4">
         <div
@@ -229,7 +245,6 @@
         </div>
         <div class="kanban-col flex-1 p-2 overflow-y-auto space-y-2" id="col-4"></div>
       </div>
-
     </div>
   </main>
 
@@ -245,37 +260,91 @@
     </div>
   </div>
 
+  <div id="settings-modal" class="modal-overlay fixed inset-0 hidden items-center justify-center z-50">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-96">
+      <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4">Board Settings</h3>
+      <div class="space-y-6">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Data Management</label>
+          <div class="flex flex-col gap-2">
+            <button id="export-btn"
+              class="w-full py-2 px-4 bg-blue-500 hover:bg-blue-600 text-white rounded transition-colors flex items-center justify-center gap-2">
+              <i class="fa-solid fa-download"></i> Export to JSON
+            </button>
+            <label
+              class="w-full py-2 px-4 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 rounded cursor-pointer transition-colors flex items-center justify-center gap-2">
+              <i class="fa-solid fa-upload"></i> Import from JSON
+              <input type="file" id="import-input" class="hidden" accept=".json">
+            </label>
+          </div>
+        </div>
+        <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+          <label class="block text-sm font-medium text-red-600 dark:text-red-400 mb-2">Danger Zone</label>
+          <button id="reset-board-btn"
+            class="w-full py-2 px-4 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded transition-colors flex items-center justify-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation"></i> Reset Board to Default
+          </button>
+        </div>
+      </div>
+      <div class="mt-8 flex justify-end">
+        <button id="close-settings"
+          class="px-4 py-2 rounded bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    // --- Persistence Configuration ---
+    // --- Setup ---
     function getBoardName() {
-      const params = new URLSearchParams(window.location.search);
-      return params.get('board') || 'default';
+      return new URLSearchParams(window.location.search).get('board') || 'default';
     }
 
     const STORAGE_KEY = `kanbanData_${getBoardName()}`;
+    const APP_SIGNATURE = "StickyNotesKanban";
     const boardName = getBoardName();
-    const boardNameDisplay = boardName.charAt(0).toUpperCase() + boardName.slice(1);
-
-    document.getElementById('board-name-display').innerText = `${boardNameDisplay} Board`;
+    document.getElementById('board-name-display').innerText = `${boardName.charAt(0).toUpperCase() + boardName.slice(1)} Board`;
 
     let cardIdCounter = 0;
     let draggedCard = null;
     let cardToDelete = null;
 
-    const addBtn = document.getElementById('add-card-btn');
     const columns = document.querySelectorAll('.kanban-col');
     const columnContainers = document.querySelectorAll('.column-container');
-    const deleteModal = document.getElementById('delete-modal');
-    const themeToggleBtn = document.getElementById('theme-toggle');
+    const settingsModal = document.getElementById('settings-modal');
+    const importInput = document.getElementById('import-input');
+
+    // --- Theme Icon Logic ---
+    function updateThemeUI() {
+      const isDark = document.documentElement.classList.contains('dark');
+      document.getElementById('theme-toggle-dark-icon').classList.toggle('hidden', isDark);
+      document.getElementById('theme-toggle-light-icon').classList.toggle('hidden', !isDark);
+    }
+
+    document.getElementById('theme-toggle').onclick = () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('color-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      updateThemeUI();
+    };
+
+    if (localStorage.getItem('color-theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+    updateThemeUI();
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === '.') {
+        e.preventDefault();
+        createCard("", document.getElementById('col-1'));
+      }
+    });
 
     function saveToLocalStorage() {
-      const data = { columns: {}, collapsed: {}, titles: {} };
+      const data = { app: APP_SIGNATURE, columns: {}, collapsed: {}, titles: {} };
       columnContainers.forEach(container => {
         const colId = container.id.replace('container-', '');
-        const colElement = document.getElementById(colId);
         const titleElement = document.getElementById(`title-${colId}`);
         const cards = [];
-        colElement.querySelectorAll('.card').forEach(card => {
+        document.getElementById(colId).querySelectorAll('.card').forEach(card => {
           cards.push({ text: card.querySelector('.card-content').dataset.rawText });
         });
         data.columns[colId] = cards;
@@ -283,16 +352,22 @@
         data.titles[colId] = titleElement.innerText;
       });
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      return data;
     }
 
-    function loadFromLocalStorage() {
-      const savedData = localStorage.getItem(STORAGE_KEY);
+    function loadFromLocalStorage(providedData = null) {
+      const savedData = providedData ? JSON.stringify(providedData) : localStorage.getItem(STORAGE_KEY);
       columns.forEach(col => col.innerHTML = '');
+
       if (savedData) {
         const data = JSON.parse(savedData);
-        Object.keys(data.columns).forEach(colId => {
-          data.columns[colId].forEach(cardData => createCard(cardData.text, document.getElementById(colId), false));
-        });
+        cardIdCounter = 0;
+        if (data.columns) {
+          Object.keys(data.columns).forEach(colId => {
+            const colEl = document.getElementById(colId);
+            if (colEl) data.columns[colId].forEach(cardData => createCard(cardData.text, colEl, false));
+          });
+        }
         if (data.titles) {
           Object.keys(data.titles).forEach(colId => {
             const el = document.getElementById(`title-${colId}`);
@@ -301,189 +376,143 @@
         }
         if (data.collapsed) {
           Object.keys(data.collapsed).forEach(colId => {
-            if (data.collapsed[colId]) {
-              const container = document.getElementById(`container-${colId}`);
-              if (container) {
-                container.classList.add('collapsed');
-                container.querySelector('.toggle-icon').classList.replace('fa-chevron-down', 'fa-chevron-right');
-              }
+            const container = document.getElementById(`container-${colId}`);
+            if (container && data.collapsed[colId]) {
+              container.classList.add('collapsed');
+              container.querySelector('.toggle-icon').classList.replace('fa-chevron-down', 'fa-chevron-right');
             }
           });
         }
       } else {
-        createCard(`**Welcome!**\n- Drag items\n- Double-click headers to rename`, document.getElementById('col-1'), false);
+        createCard(`**Welcome!**\n- Shortcuts:\n- Cmd+. New Card\n- Cmd+Enter Save`, document.getElementById('col-1'), false);
       }
       updateCounts();
     }
 
-    // --- Interaction Logic ---
+    document.getElementById('reset-board-btn').onclick = () => {
+      if (confirm("Reset board?")) { localStorage.removeItem(STORAGE_KEY); location.reload(); }
+    };
+    document.getElementById('settings-btn').onclick = () => settingsModal.classList.replace('hidden', 'flex');
+    document.getElementById('close-settings').onclick = () => settingsModal.classList.replace('flex', 'hidden');
+    document.getElementById('export-btn').onclick = () => {
+      const data = saveToLocalStorage();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      a.download = `kanban-export-${boardName}.json`;
+      a.click();
+    };
+
+    importInput.onchange = (e) => {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const data = JSON.parse(event.target.result);
+          if (data.app === APP_SIGNATURE && confirm("Replace board content?")) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            location.reload();
+          } else { alert("Invalid file signature."); }
+        } catch (err) { alert("Invalid JSON."); }
+        importInput.value = "";
+      };
+      if (e.target.files[0]) reader.readAsText(e.target.files[0]);
+    };
+
     function toggleCollapse(container) {
       container.classList.toggle('collapsed');
       const icon = container.querySelector('.toggle-icon');
-      if (container.classList.contains('collapsed')) {
-        icon.classList.replace('fa-chevron-down', 'fa-chevron-right');
-      } else {
-        icon.classList.replace('fa-chevron-right', 'fa-chevron-down');
-      }
+      if (container.classList.contains('collapsed')) icon.classList.replace('fa-chevron-down', 'fa-chevron-right');
+      else icon.classList.replace('fa-chevron-right', 'fa-chevron-down');
       saveToLocalStorage();
     }
 
     document.querySelectorAll('.rotated-text').forEach(titleSpan => {
       titleSpan.addEventListener('dblclick', () => {
-        const currentText = titleSpan.innerText;
         const input = document.createElement('input');
         input.className = "title-input font-semibold";
-        input.value = currentText;
+        input.value = titleSpan.innerText;
         titleSpan.replaceWith(input);
         input.focus();
-        const finishEdit = () => {
-          const newText = input.value.trim() || currentText;
-          titleSpan.innerText = newText;
-          input.replaceWith(titleSpan);
-          saveToLocalStorage();
-        };
-        input.addEventListener('blur', finishEdit);
-        input.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') { e.preventDefault(); finishEdit(); }
-        });
+        const finish = () => { titleSpan.innerText = input.value.trim() || titleSpan.innerText; input.replaceWith(titleSpan); saveToLocalStorage(); };
+        input.onblur = finish;
+        input.onkeydown = (e) => { if (e.key === 'Enter') finish(); };
       });
     });
-
-    function updateThemeUI() {
-      const isDark = document.documentElement.classList.contains('dark');
-      document.getElementById('theme-toggle-light-icon').classList.toggle('hidden', !isDark);
-      document.getElementById('theme-toggle-dark-icon').classList.toggle('hidden', isDark);
-    }
-
-    themeToggleBtn.addEventListener('click', () => {
-      document.documentElement.classList.toggle('dark');
-      localStorage.setItem('color-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-      updateThemeUI();
-    });
-
-    if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-      document.documentElement.classList.add('dark');
-    }
-    updateThemeUI();
 
     function parseMarkdown(text) {
-      let safeText = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      safeText = safeText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-      const lines = safeText.split('\n');
-      let result = '';
-      let inList = false;
-      lines.forEach((line, index) => {
-        const trimmedLine = line.trim();
-        if (trimmedLine.startsWith('- ')) {
+      let s = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s\)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      s = s.replace(/(?<!href=")(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+      s = s.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      let result = '', inList = false;
+      s.split('\n').forEach(line => {
+        if (line.trim().startsWith('- ')) {
           if (!inList) { result += '<ul>'; inList = true; }
-          result += `<li>${trimmedLine.substring(2)}</li>`;
+          result += `<li>${line.trim().substring(2)}</li>`;
         } else {
           if (inList) { result += '</ul>'; inList = false; }
-          result += line + (index < lines.length - 1 ? '<br>' : '');
+          result += line + '<br>';
         }
       });
-      if (inList) result += '</ul>';
-      return result;
+      return inList ? result + '</ul>' : result;
     }
 
-    function createCard(text = "", targetColumn, isNew = true) {
+    function createCard(text = "", target, isNew = true) {
       cardIdCounter++;
       const card = document.createElement('div');
       card.className = "card p-3 rounded shadow-sm text-sm relative group min-h-[60px] flex flex-col justify-center mb-2";
       card.draggable = true;
-      card.addEventListener('dragstart', (e) => {
-        if (card.querySelector('textarea')) { e.preventDefault(); return; }
-        draggedCard = card;
-        card.classList.add('dragging');
-      });
-      card.addEventListener('dragend', () => {
-        card.classList.remove('dragging');
-        draggedCard = null;
-        document.querySelectorAll('.drop-indicator').forEach(el => el.remove());
-      });
-      const deleteBtn = document.createElement('button');
-      deleteBtn.className = "absolute top-1 right-1 text-gray-400 hover:text-red-500 hidden group-hover:block px-1 z-10";
-      deleteBtn.innerHTML = '<i class="fa-solid fa-trash-can text-xs"></i>';
-      deleteBtn.onclick = (e) => { e.stopPropagation(); cardToDelete = card; deleteModal.classList.replace('hidden', 'flex'); };
-      const contentDiv = document.createElement('div');
-      contentDiv.className = "card-content break-words pointer-events-none";
-      contentDiv.dataset.rawText = text;
-      contentDiv.innerHTML = parseMarkdown(text);
-      card.appendChild(deleteBtn);
-      card.appendChild(contentDiv);
-      card.addEventListener('click', () => enterEditMode(card, contentDiv));
-      targetColumn.appendChild(card);
-      if (isNew) {
-        if (text === "") enterEditMode(card, contentDiv);
-        saveToLocalStorage();
-      }
+      card.ondragstart = (e) => { if (card.querySelector('textarea') || e.target.tagName === 'A') e.preventDefault(); else { draggedCard = card; card.classList.add('dragging'); } };
+      card.ondragend = () => { card.classList.remove('dragging'); draggedCard = null; };
+
+      const del = document.createElement('button');
+      del.className = "absolute top-1 right-1 text-gray-400 hover:text-red-500 hidden group-hover:block px-1 z-10";
+      del.innerHTML = '<i class="fa-solid fa-trash-can text-xs"></i>';
+      del.onclick = (e) => { e.stopPropagation(); cardToDelete = card; document.getElementById('delete-modal').classList.replace('hidden', 'flex'); };
+
+      const content = document.createElement('div');
+      content.className = "card-content break-words pointer-events-none";
+      content.dataset.rawText = text;
+      content.innerHTML = parseMarkdown(text);
+      card.append(del, content);
+      card.onclick = (e) => { if (e.target.tagName !== 'A') enterEditMode(card, content); };
+      target.appendChild(card);
+      if (isNew) { if (text === "") enterEditMode(card, content); saveToLocalStorage(); }
     }
 
-    function enterEditMode(card, contentDiv) {
+    function enterEditMode(card, content) {
       if (card.querySelector('textarea')) return;
       card.draggable = false;
-      const textarea = document.createElement('textarea');
-      textarea.className = "card-textarea";
-      textarea.value = contentDiv.dataset.rawText;
-      contentDiv.style.display = 'none';
-      card.appendChild(textarea);
-      const autoResize = () => {
-        textarea.style.height = 'auto';
-        textarea.style.height = textarea.scrollHeight + 'px';
-      };
-      textarea.addEventListener('input', autoResize);
-      textarea.focus();
-      autoResize();
-      textarea.addEventListener('blur', () => {
-        contentDiv.dataset.rawText = textarea.value;
-        contentDiv.innerHTML = parseMarkdown(textarea.value);
-        contentDiv.style.display = 'block';
-        textarea.remove();
-        card.draggable = true;
-        saveToLocalStorage();
-      });
+      const ta = document.createElement('textarea');
+      ta.className = "card-textarea";
+      ta.value = content.dataset.rawText;
+      content.style.display = 'none';
+      card.appendChild(ta);
+      ta.focus();
+      ta.style.height = ta.scrollHeight + 'px';
+      ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+      ta.onkeydown = (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') ta.blur(); };
+      ta.onblur = () => { content.dataset.rawText = ta.value; content.innerHTML = parseMarkdown(ta.value); content.style.display = 'block'; ta.remove(); card.draggable = true; saveToLocalStorage(); };
     }
 
-    const dropIndicator = document.createElement('div');
-    dropIndicator.className = 'drop-indicator';
-
-    columns.forEach(column => {
-      column.addEventListener('dragover', (e) => {
+    const indicator = document.createElement('div');
+    indicator.className = 'drop-indicator';
+    columnContainers.forEach(container => {
+      const col = container.querySelector('.kanban-col');
+      col.ondragover = (e) => {
         e.preventDefault();
-        if (!draggedCard) return;
-        const draggableElements = [...column.querySelectorAll('.card:not(.dragging)')];
-        const afterElement = draggableElements.reduce((closest, child) => {
-          const box = child.getBoundingClientRect();
-          const offset = e.clientY - box.top - box.height / 2;
-          return (offset < 0 && offset > closest.offset) ? { offset, element: child } : closest;
-        }, { offset: Number.NEGATIVE_INFINITY }).element;
-        if (!afterElement) column.appendChild(dropIndicator);
-        else column.insertBefore(dropIndicator, afterElement);
-      });
-      column.addEventListener('drop', () => {
-        if (!draggedCard) return;
-        column.insertBefore(draggedCard, dropIndicator);
-        dropIndicator.remove();
-        updateCounts();
-        saveToLocalStorage();
-      });
+        const cards = [...col.querySelectorAll('.card:not(.dragging)')];
+        const next = cards.find(c => e.clientY < c.getBoundingClientRect().top + c.offsetHeight / 2);
+        if (!next) col.appendChild(indicator); else col.insertBefore(indicator, next);
+      };
+      col.ondrop = () => { if (draggedCard) { col.insertBefore(draggedCard, indicator); indicator.remove(); updateCounts(); saveToLocalStorage(); } };
     });
 
-    document.getElementById('confirm-delete').onclick = () => {
-      if (cardToDelete) { cardToDelete.remove(); updateCounts(); saveToLocalStorage(); }
-      deleteModal.classList.replace('flex', 'hidden');
-    };
-    document.getElementById('cancel-delete').onclick = () => deleteModal.classList.replace('flex', 'hidden');
-    addBtn.onclick = () => createCard("", document.getElementById('col-1'));
+    document.getElementById('confirm-delete').onclick = () => { cardToDelete.remove(); updateCounts(); saveToLocalStorage(); document.getElementById('delete-modal').classList.replace('hidden', 'flex'); };
+    document.getElementById('cancel-delete').onclick = () => document.getElementById('delete-modal').classList.replace('flex', 'hidden');
+    document.getElementById('add-card-btn').onclick = () => createCard("", document.getElementById('col-1'));
 
-    function updateCounts() {
-      columns.forEach(col => {
-        const badge = col.parentElement.querySelector('.count-badge');
-        if (badge) badge.innerText = col.querySelectorAll('.card').length;
-      });
-    }
-
-    document.addEventListener('DOMContentLoaded', loadFromLocalStorage);
+    function updateCounts() { columns.forEach(c => { const b = c.parentElement.querySelector('.count-badge'); if (b) b.innerText = c.children.length; }); }
+    document.addEventListener('DOMContentLoaded', () => loadFromLocalStorage());
   </script>
 </body>
 

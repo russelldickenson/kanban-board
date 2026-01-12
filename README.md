@@ -42,10 +42,14 @@ columns: To Do, In Progress, Review, and Done. You can
 
 Select "Add card" (`+`) to create a card.
 
+**or**
+
+Press `Command/Control` + `.`.
+
 ### Edit a card
 
 1. Click on any card content to start editing.
-2. When done, click outside the card.
+2. When done, click outside the card or press `Command/Control` + `Enter/Return`.
 
 The card's content is saved automatically.
 
@@ -76,7 +80,18 @@ show only the heading, allowing more room for the other columns.
 2. Type your new title.
 3. Press **Enter** to save the new title.
 
+## Settings
+
+- Export the board's data to a JSON file.
+- Import the board's data from a JSON file.
+- Reset the board to the default (all cards are deleted and all columns' headings are reset to the
+  defaults).
+
 ## Changelog
+
+### 2.0.1
+
+- Added export/import/reset features.
 
 ### 2.0.0
 
