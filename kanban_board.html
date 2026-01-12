@@ -194,10 +194,10 @@
         Board</span>
     </div>
 
-    <!-- Universal Symbol-Only Add Button -->
+    <!-- Universal Symbol-Only Add Button with Tooltip -->
     <button id="add-card-btn"
       class="w-9 h-9 flex items-center justify-center border-2 border-blue-500 text-blue-500 hover:bg-blue-500 hover:text-white rounded-full transition-all duration-200"
-      aria-label="Add Card">
+      aria-label="Add Card" title="New card">
       <i class="fa-solid fa-plus text-sm"></i>
     </button>
   </header>
@@ -534,7 +534,7 @@
 
       if (isNew) {
         if (text === "") enterEditMode(card, content);
-        updateCounts(); // Added this call to fix the count issue [cite: kanban_board.html]
+        updateCounts();
         saveToLocalStorage();
       }
     }
