@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kanban Board</title>
 
+  <!-- Corrected Favicon -->
   <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%233b82f6'/%3E%3Crect x='4' y='5' width='4' height='14' rx='1' fill='white'/%3E%3Crect x='10' y='5' width='4' height='10' rx='1' fill='white'/%3E%3Crect x='16' y='5' width='4' height='14' rx='1' fill='white'/%3E%3C/svg%3E"
     type="image/svg+xml">
@@ -14,10 +15,13 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <script>
-    tailwind.config = { darkMode: 'class' }
+    tailwind.config = {
+      darkMode: 'class',
+    }
   </script>
 
   <style>
+    /* Custom Scrollbar */
     .kanban-col::-webkit-scrollbar {
       width: 6px;
     }
@@ -31,6 +35,7 @@
       border-radius: 4px;
     }
 
+    /* Sticky Note Styling */
     .card {
       background-color: #fffacd;
       border-left: 8px solid #74D4FF;
@@ -39,9 +44,9 @@
       touch-action: none;
     }
 
-    /* Subtle shadow only, no lift */
+    /* Subtle shadow on hover, no lift */
     .card:hover {
-      box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.15), 0 2px 5px -1px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.05);
     }
 
     .dark .card {
@@ -70,6 +75,7 @@
       border-color: #4b5563;
     }
 
+    /* Invisible editing inputs */
     .card-textarea,
     .title-input {
       width: 100%;
@@ -98,6 +104,7 @@
       backdrop-filter: blur(2px);
     }
 
+    /* Markdown Rendering Styles */
     .card-content ul {
       list-style-type: disc;
       padding-left: 1.25rem;
@@ -117,6 +124,7 @@
       color: #60a5fa;
     }
 
+    /* Column states */
     .column-container {
       transition: all 0.3s ease;
       min-width: 50px;
@@ -151,24 +159,26 @@
 </head>
 
 <body
-  class="bg-gray-200 dark:bg-gray-950 h-screen flex flex-col font-sans transition-colors duration-300 overflow-hidden">
+  class="bg-gray-100 dark:bg-gray-950 h-screen flex flex-col font-sans transition-colors duration-300 overflow-hidden">
 
+  <!-- Header -->
   <header
     class="bg-white dark:bg-gray-900 shadow-md z-10 shrink-0 h-16 px-6 flex items-center relative justify-between">
     <div class="flex items-center gap-2">
       <button id="theme-toggle"
         class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 p-2 rounded-lg"
-        title="Toggle Dark Mode">
+        title="Toggle Theme">
         <i id="theme-toggle-dark-icon" class="fa-solid fa-moon"></i>
         <i id="theme-toggle-light-icon" class="fa-solid fa-sun hidden"></i>
       </button>
       <button id="settings-btn"
         class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 p-2 rounded-lg"
-        title="Board Settings">
+        title="Settings">
         <i class="fa-solid fa-gear"></i>
       </button>
     </div>
 
+    <!-- Title Section -->
     <div class="flex flex-col items-center absolute left-1/2 -translate-x-1/2">
       <div class="flex items-center gap-3">
         <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -184,74 +194,86 @@
         Board</span>
     </div>
 
+    <!-- Universal Symbol-Only Add Button -->
     <button id="add-card-btn"
-      class="w-8 h-8 rounded-lg bg-green-500 hover:bg-green-600 text-white flex items-center justify-center font-bold">+</button>
+      class="w-9 h-9 flex items-center justify-center border-2 border-blue-500 text-blue-500 hover:bg-blue-500 hover:text-white rounded-full transition-all duration-200"
+      aria-label="Add Card">
+      <i class="fa-solid fa-plus text-sm"></i>
+    </button>
   </header>
 
+  <!-- Kanban Board Content -->
   <main class="flex-1 p-4 overflow-x-auto overflow-y-hidden">
-    <div class="flex h-full gap-4 min-w-[800px]">
-      <div class="column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-md h-full"
+    <div class="flex h-full gap-4 min-w-[1000px]">
+
+      <div
+        class="column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800 h-full"
         id="container-col-1">
         <div
           class="header-wrapper p-3 font-semibold text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-800 flex justify-center items-center relative">
           <button onclick="toggleCollapse(this.closest('.column-container'))"
             class="toggle-btn absolute left-3 hover:text-blue-500 transition-colors">
-            <i class="fa-solid fa-chevron-down text-xs toggle-icon"></i>
+            <i class="fa-solid fa-chevron-down text-[10px] toggle-icon"></i>
           </button>
-          <span class="rotated-text cursor-pointer" id="title-col-1">To Do</span>
+          <span class="rotated-text cursor-pointer text-sm" id="title-col-1">To Do</span>
           <span
-            class="absolute right-3 text-xs bg-gray-200 dark:bg-gray-800 px-2 py-0.5 rounded-full count-badge">0</span>
+            class="absolute right-3 text-[10px] bg-gray-200 dark:bg-gray-800 px-2 py-0.5 rounded-full count-badge">0</span>
         </div>
         <div class="kanban-col flex-1 p-2 overflow-y-auto space-y-2" id="col-1"></div>
       </div>
 
-      <div class="column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-md h-full"
+      <div
+        class="column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800 h-full"
         id="container-col-2">
         <div
           class="header-wrapper p-3 font-semibold text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-800 flex justify-center items-center relative">
           <button onclick="toggleCollapse(this.closest('.column-container'))"
             class="toggle-btn absolute left-3 hover:text-blue-500 transition-colors">
-            <i class="fa-solid fa-chevron-down text-xs toggle-icon"></i>
+            <i class="fa-solid fa-chevron-down text-[10px] toggle-icon"></i>
           </button>
-          <span class="rotated-text cursor-pointer" id="title-col-2">In Progress</span>
+          <span class="rotated-text cursor-pointer text-sm" id="title-col-2">In Progress</span>
           <span
-            class="absolute right-3 text-xs bg-gray-200 dark:bg-gray-800 px-2 py-0.5 rounded-full count-badge">0</span>
+            class="absolute right-3 text-[10px] bg-gray-200 dark:bg-gray-800 px-2 py-0.5 rounded-full count-badge">0</span>
         </div>
         <div class="kanban-col flex-1 p-2 overflow-y-auto space-y-2" id="col-2"></div>
       </div>
 
-      <div class="column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-md h-full"
+      <div
+        class="column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800 h-full"
         id="container-col-3">
         <div
           class="header-wrapper p-3 font-semibold text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-800 flex justify-center items-center relative">
           <button onclick="toggleCollapse(this.closest('.column-container'))"
             class="toggle-btn absolute left-3 hover:text-blue-500 transition-colors">
-            <i class="fa-solid fa-chevron-down text-xs toggle-icon"></i>
+            <i class="fa-solid fa-chevron-down text-[10px] toggle-icon"></i>
           </button>
-          <span class="rotated-text cursor-pointer" id="title-col-3">Review</span>
+          <span class="rotated-text cursor-pointer text-sm" id="title-col-3">Review</span>
           <span
-            class="absolute right-3 text-xs bg-gray-200 dark:bg-gray-800 px-2 py-0.5 rounded-full count-badge">0</span>
+            class="absolute right-3 text-[10px] bg-gray-200 dark:bg-gray-800 px-2 py-0.5 rounded-full count-badge">0</span>
         </div>
         <div class="kanban-col flex-1 p-2 overflow-y-auto space-y-2" id="col-3"></div>
       </div>
 
-      <div class="column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-md h-full"
+      <div
+        class="column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800 h-full"
         id="container-col-4">
         <div
           class="header-wrapper p-3 font-semibold text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-800 flex justify-center items-center relative">
           <button onclick="toggleCollapse(this.closest('.column-container'))"
             class="toggle-btn absolute left-3 hover:text-blue-500 transition-colors">
-            <i class="fa-solid fa-chevron-down text-xs toggle-icon"></i>
+            <i class="fa-solid fa-chevron-down text-[10px] toggle-icon"></i>
           </button>
-          <span class="rotated-text cursor-pointer" id="title-col-4">Done</span>
+          <span class="rotated-text cursor-pointer text-sm" id="title-col-4">Done</span>
           <span
-            class="absolute right-3 text-xs bg-gray-200 dark:bg-gray-800 px-2 py-0.5 rounded-full count-badge">0</span>
+            class="absolute right-3 text-[10px] bg-gray-200 dark:bg-gray-800 px-2 py-0.5 rounded-full count-badge">0</span>
         </div>
         <div class="kanban-col flex-1 p-2 overflow-y-auto space-y-2" id="col-4"></div>
       </div>
+
     </div>
   </main>
 
+  <!-- Modals -->
   <div id="delete-modal" class="modal-overlay fixed inset-0 hidden items-center justify-center z-50">
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-80">
       <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-2">Delete Card?</h3>
@@ -272,11 +294,11 @@
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Data Management</label>
           <div class="flex flex-col gap-2">
             <button id="export-btn"
-              class="w-full py-2 px-4 bg-blue-500 hover:bg-blue-600 text-white rounded transition-colors flex items-center justify-center gap-2">
+              class="w-full py-2 px-4 bg-blue-500 hover:bg-blue-600 text-white rounded transition-colors flex items-center justify-center gap-2 text-sm">
               <i class="fa-solid fa-download"></i> Export to JSON
             </button>
             <label
-              class="w-full py-2 px-4 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 rounded cursor-pointer transition-colors flex items-center justify-center gap-2">
+              class="w-full py-2 px-4 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 rounded cursor-pointer transition-colors flex items-center justify-center gap-2 text-sm">
               <i class="fa-solid fa-upload"></i> Import from JSON
               <input type="file" id="import-input" class="hidden" accept=".json">
             </label>
@@ -285,7 +307,7 @@
         <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
           <label class="block text-sm font-medium text-red-600 dark:text-red-400 mb-2">Danger Zone</label>
           <button id="reset-board-btn"
-            class="w-full py-2 px-4 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded transition-colors flex items-center justify-center gap-2">
+            class="w-full py-2 px-4 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900/50 hover:bg-red-100 dark:hover:bg-red-900/30 rounded transition-colors flex items-center justify-center gap-2 text-xs">
             <i class="fa-solid fa-triangle-exclamation"></i> Reset Board to Default
           </button>
         </div>
@@ -298,15 +320,18 @@
   </div>
 
   <script>
-    // --- Setup ---
+    // --- APP STATE & CONFIG ---
     function getBoardName() {
-      return new URLSearchParams(window.location.search).get('board') || 'default';
+      const params = new URLSearchParams(window.location.search);
+      return params.get('board') || 'default';
     }
 
     const STORAGE_KEY = `kanbanData_${getBoardName()}`;
     const APP_SIGNATURE = "StickyNotesKanban";
     const boardName = getBoardName();
-    document.getElementById('board-name-display').innerText = `${boardName.charAt(0).toUpperCase() + boardName.slice(1)} Board`;
+    const boardDisplayName = boardName.charAt(0).toUpperCase() + boardName.slice(1);
+
+    document.getElementById('board-name-display').innerText = `${boardDisplayName} Board`;
 
     let cardIdCounter = 0;
     let draggedCard = null;
@@ -318,25 +343,16 @@
     const settingsModal = document.getElementById('settings-modal');
     const importInput = document.getElementById('import-input');
 
-    // Theme Toggle
-    function updateThemeUI() {
-      const isDark = document.documentElement.classList.contains('dark');
-      document.getElementById('theme-toggle-dark-icon').classList.toggle('hidden', isDark);
-      document.getElementById('theme-toggle-light-icon').classList.toggle('hidden', !isDark);
-    }
-    document.getElementById('theme-toggle').onclick = () => {
-      document.documentElement.classList.toggle('dark');
-      localStorage.setItem('color-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-      updateThemeUI();
-    };
-    if (localStorage.getItem('color-theme') === 'dark') document.documentElement.classList.add('dark');
-    updateThemeUI();
-
-    // Shortcuts
+    // --- KEYBOARD SHORTCUTS ---
     window.addEventListener('keydown', (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === '.') { e.preventDefault(); createCard("", document.getElementById('col-1')); }
+      const isMeta = e.metaKey || e.ctrlKey;
+      if (isMeta && e.key === '.') {
+        e.preventDefault();
+        createCard("", document.getElementById('col-1'));
+      }
     });
 
+    // --- PERSISTENCE ---
     function saveToLocalStorage() {
       const data = { app: APP_SIGNATURE, columns: {}, collapsed: {}, titles: {} };
       columnContainers.forEach(container => {
@@ -354,9 +370,10 @@
       return data;
     }
 
-    function loadFromLocalStorage(providedData = null) {
-      const savedData = providedData ? JSON.stringify(providedData) : localStorage.getItem(STORAGE_KEY);
+    function loadFromLocalStorage() {
+      const savedData = localStorage.getItem(STORAGE_KEY);
       columns.forEach(col => col.innerHTML = '');
+
       if (savedData) {
         const data = JSON.parse(savedData);
         cardIdCounter = 0;
@@ -387,17 +404,37 @@
       updateCounts();
     }
 
+    // --- UI EVENTS ---
+    function updateThemeUI() {
+      const isDark = document.documentElement.classList.contains('dark');
+      document.getElementById('theme-toggle-dark-icon').classList.toggle('hidden', isDark);
+      document.getElementById('theme-toggle-light-icon').classList.toggle('hidden', !isDark);
+    }
+
+    document.getElementById('theme-toggle').onclick = () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('color-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      updateThemeUI();
+    };
+
     document.getElementById('settings-btn').onclick = () => settingsModal.classList.replace('hidden', 'flex');
     document.getElementById('close-settings').onclick = () => settingsModal.classList.replace('flex', 'hidden');
     document.getElementById('cancel-delete').onclick = () => deleteModal.classList.replace('hidden', 'flex');
 
     document.getElementById('confirm-delete').onclick = () => {
-      if (cardToDelete) { cardToDelete.remove(); updateCounts(); saveToLocalStorage(); }
+      if (cardToDelete) {
+        cardToDelete.remove();
+        updateCounts();
+        saveToLocalStorage();
+      }
       deleteModal.classList.replace('flex', 'hidden');
     };
 
     document.getElementById('reset-board-btn').onclick = () => {
-      if (confirm("Reset board?")) { localStorage.removeItem(STORAGE_KEY); location.reload(); }
+      if (confirm("Reset board?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      }
     };
 
     document.getElementById('export-btn').onclick = () => {
@@ -408,7 +445,7 @@
       a.click();
     };
 
-    importInput.onchange = (e) => {
+    document.getElementById('import-input').onchange = (e) => {
       const reader = new FileReader();
       reader.onload = (event) => {
         try {
@@ -416,8 +453,10 @@
           if (data.app === APP_SIGNATURE && confirm("Replace board content?")) {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
             location.reload();
+          } else {
+            alert("Error: File signature mismatch.");
           }
-        } catch (err) { alert("Invalid JSON."); }
+        } catch (err) { alert("Error: Invalid JSON."); }
       };
       if (e.target.files[0]) reader.readAsText(e.target.files[0]);
     };
@@ -432,17 +471,23 @@
 
     document.querySelectorAll('.rotated-text').forEach(titleSpan => {
       titleSpan.addEventListener('dblclick', () => {
+        const currentText = titleSpan.innerText;
         const input = document.createElement('input');
         input.className = "title-input font-semibold";
-        input.value = titleSpan.innerText;
+        input.value = currentText;
         titleSpan.replaceWith(input);
         input.focus();
-        const finish = () => { titleSpan.innerText = input.value.trim() || titleSpan.innerText; input.replaceWith(titleSpan); saveToLocalStorage(); };
-        input.onblur = finish;
-        input.onkeydown = (e) => { if (e.key === 'Enter') finish(); };
+        const finishEdit = () => {
+          titleSpan.innerText = input.value.trim() || currentText;
+          input.replaceWith(titleSpan);
+          saveToLocalStorage();
+        };
+        input.onblur = finishEdit;
+        input.onkeydown = (e) => { if (e.key === 'Enter') finishEdit(); };
       });
     });
 
+    // --- MARKDOWN PARSER ---
     function parseMarkdown(text) {
       let s = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s\)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
@@ -461,17 +506,21 @@
       return inList ? result + '</ul>' : result;
     }
 
-    function createCard(text = "", target, isNew = true) {
+    // --- CARD MANAGEMENT ---
+    function createCard(text = "", targetColumn, isNew = true) {
       cardIdCounter++;
       const card = document.createElement('div');
       card.className = "card p-3 rounded shadow-sm text-sm relative group min-h-[60px] flex flex-col justify-center mb-2";
       card.draggable = true;
-      card.ondragstart = (e) => { if (card.querySelector('textarea') || e.target.tagName === 'A') e.preventDefault(); else { draggedCard = card; card.classList.add('dragging'); } };
+      card.ondragstart = (e) => {
+        if (card.querySelector('textarea') || e.target.tagName === 'A') e.preventDefault();
+        else { draggedCard = card; card.classList.add('dragging'); }
+      };
       card.ondragend = () => { card.classList.remove('dragging'); draggedCard = null; };
 
       const del = document.createElement('button');
       del.className = "absolute top-1 right-1 text-gray-400 hover:text-red-500 hidden group-hover:block px-1 z-10";
-      del.innerHTML = '<i class="fa-solid fa-trash-can text-xs"></i>';
+      del.innerHTML = '<i class="fa-solid fa-trash-can text-[10px]"></i>';
       del.onclick = (e) => { e.stopPropagation(); cardToDelete = card; deleteModal.classList.replace('hidden', 'flex'); };
 
       const content = document.createElement('div');
@@ -479,9 +528,15 @@
       content.dataset.rawText = text;
       content.innerHTML = parseMarkdown(text);
       card.append(del, content);
+
       card.onclick = (e) => { if (e.target.tagName !== 'A') enterEditMode(card, content); };
-      target.appendChild(card);
-      if (isNew) { if (text === "") enterEditMode(card, content); saveToLocalStorage(); }
+      targetColumn.appendChild(card);
+
+      if (isNew) {
+        if (text === "") enterEditMode(card, content);
+        updateCounts(); // Added this call to fix the count issue [cite: kanban_board.html]
+        saveToLocalStorage();
+      }
     }
 
     function enterEditMode(card, content) {
@@ -495,10 +550,23 @@
       ta.focus();
       ta.style.height = ta.scrollHeight + 'px';
       ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
-      ta.onkeydown = (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') ta.blur(); };
-      ta.onblur = () => { content.dataset.rawText = ta.value; content.innerHTML = parseMarkdown(ta.value); content.style.display = 'block'; ta.remove(); card.draggable = true; saveToLocalStorage(); };
+      ta.onkeydown = (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+          e.preventDefault();
+          ta.blur();
+        }
+      };
+      ta.onblur = () => {
+        content.dataset.rawText = ta.value;
+        content.innerHTML = parseMarkdown(ta.value);
+        content.style.display = 'block';
+        ta.remove();
+        card.draggable = true;
+        saveToLocalStorage();
+      };
     }
 
+    // --- DRAG & DROP ---
     const indicator = document.createElement('div');
     indicator.className = 'drop-indicator';
     columnContainers.forEach(container => {
@@ -509,13 +577,29 @@
         const next = cards.find(c => e.clientY < c.getBoundingClientRect().top + c.offsetHeight / 2);
         if (!next) col.appendChild(indicator); else col.insertBefore(indicator, next);
       };
-      col.ondrop = () => { if (draggedCard) { col.insertBefore(draggedCard, indicator); indicator.remove(); updateCounts(); saveToLocalStorage(); } };
+      col.ondrop = () => {
+        if (draggedCard) {
+          col.insertBefore(draggedCard, indicator);
+          indicator.remove();
+          updateCounts();
+          saveToLocalStorage();
+        }
+      };
     });
 
     document.getElementById('add-card-btn').onclick = () => createCard("", document.getElementById('col-1'));
 
-    function updateCounts() { columns.forEach(c => { const b = c.parentElement.querySelector('.count-badge'); if (b) b.innerText = c.children.length; }); }
-    document.addEventListener('DOMContentLoaded', () => loadFromLocalStorage());
+    function updateCounts() {
+      columns.forEach(c => {
+        const b = c.parentElement.querySelector('.count-badge');
+        if (b) b.innerText = c.children.length;
+      });
+    }
+
+    // Init
+    if (localStorage.getItem('color-theme') === 'dark') document.documentElement.classList.add('dark');
+    updateThemeUI();
+    document.addEventListener('DOMContentLoaded', loadFromLocalStorage);
   </script>
 </body>
 

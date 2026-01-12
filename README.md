@@ -89,6 +89,11 @@ show only the heading, allowing more room for the other columns.
 
 ## Changelog
 
+### 2.0.2
+
+- Change styling of "New card" button.
+- Fixed "cards per column" counts which were not being updated when a card was created.
+
 ### 2.0.1
 
 - Added export/import/reset features.
