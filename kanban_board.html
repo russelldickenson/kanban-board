@@ -1,943 +1,490 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kanban Board</title>
+
   <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%233b82f6'/%3E%3Crect x='3' y='3' width='8' height='18' rx='2' ry='2' fill='%23ffffff'/%3E%3Crect x='13' y='3' width='8' height='18' rx='2' ry='2' fill='%23ffffff'/%3E%3C/svg%3E"
     type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    }
+  </script>
+
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    .kanban-col::-webkit-scrollbar {
+      width: 6px;
     }
 
-    html, body {
-      height: 100%;
-      margin: 0;
+    .kanban-col::-webkit-scrollbar-track {
+      background: transparent;
     }
 
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
-      padding: 30px 50px;
-      background: var(--pageBg);
-      display: flex;
-      flex-direction: column;
-    }
-
-    #app {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      min-height: 0;
-    }
-
-    .board-title {
-      text-align: center;
-      font-size: 28px;
-      font-weight: bold;
-      border: none;
-      background: var(--transparent);
-      flex: 1;
-      resize: none;
-      overflow: hidden;
-      font-family: inherit;
-    }
-
-    .board-title:focus {
+    .kanban-col::-webkit-scrollbar-thumb {
+      background: #d1d5db;
       border-radius: 4px;
-    }
-
-    .header-container {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 30px;
-      gap: 20px;
-    }
-
-    .add-card-btn {
-      width: 40px;
-      height: 40px;
-      background: var(--btnAddBg);
-      color: var(--btnAddText);
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 20px;
-      font-weight: bold;
-      box-shadow: 0 2px 6px var(--shadowMedium);
-    }
-
-    .add-card-btn:hover {
-      background: var(--btnAddBgHover);
-    }
-
-    .columns {
-      display: flex;
-      gap: 30px;
-      align-items: stretch;
-      flex: 1;
-      min-height: 0;
-    }
-
-    .column {
-      flex: 1;
-      min-width: 250px;
-      transition: all 0.3s ease;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 2px 4px var(--shadowLight);
-      border-radius: 4px;
-    }
-
-    .column.collapsed {
-      flex: 0 0 auto;
-      min-width: 50px;
-    }
-
-    .column-header {
-      background: var(--columnHeaderBg);
-      padding: 12px;
-      border-radius: 4px 4px 0 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .column.collapsed .column-header {
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
-      border-radius: 4px;
-      padding: 12px 8px;
-    }
-
-    .column-title {
-      flex: 1;
-      border: none;
-      background: var(--transparent);
-      font-weight: bold;
-      font-size: 16px;
-      resize: none;
-      overflow: hidden;
-      text-align: center;
-      font-family: inherit;
-    }
-
-    .column-title:focus {
-      border-radius: 2px;
-    }
-
-    .collapse-btn {
-      background: var(--transparent);
-      border: none;
-      cursor: pointer;
-      font-size: 16px;
-      padding: 4px;
-      line-height: 1;
-    }
-
-    .column.collapsed .collapse-btn {
-      transform: rotate(-90deg);
-    }
-
-    .cards-container {
-      background: var(--columnBodyBg);
-      min-height: 100px;
-      padding: 15px;
-      border-radius: 0 0 4px 4px;
-      flex: 1;
-      overflow-y: auto;
-    }
-
-    .column.collapsed .cards-container {
-      display: none;
     }
 
     .card {
-      background: var(--cardBg);
-      font-size: 14px;
-      padding: 20px;
-      margin-bottom: 20px;
-      border-radius: 4px;
-      cursor: move;
-      position: relative;
-      word-wrap: break-word;
-      box-shadow: 0 1px 3px var(--cardShadow);
-      border-left: 8px solid var(--cardBorderLeft);
+      background-color: #fffacd;
+      border-left: 8px solid #74D4FF;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      cursor: grab;
+      touch-action: none;
     }
 
-    .card:hover .delete-btn {
-      display: block;
+    .dark .card {
+      background-color: #374151;
+      color: #f3f4f6;
+      border-left: 8px solid #3b82f6;
     }
 
     .card.dragging {
-      opacity: var(--cardDragOpacity);
+      opacity: 0.5;
+      background-color: #f3f4f6;
+      border: 1px dashed #9ca3af;
     }
 
-    .card.inactive-card {
-      opacity: var(--cardDragOpacity);
-    }
-
-    .drop-marker {
-      height: 3px;
-      background-color: var(--dropMarker);
-      border-radius: 9999px;
-      margin: 8px 0;
+    .drop-indicator {
+      height: 60px;
+      background-color: #e5e7eb;
+      border: 2px dashed #9ca3af;
+      border-radius: 0.25rem;
+      margin-bottom: 0.5rem;
       pointer-events: none;
     }
 
-    .card.editing {
-      cursor: text;
+    .dark .drop-indicator {
+      background-color: #1f2937;
+      border-color: #4b5563;
     }
 
-    .card-content {
-      white-space: pre-wrap;
-      word-break: break-word;
-      min-height: 20px;
-    }
-
-    .card-content strong {
-      font-weight: bold;
-    }
-
-    .card-content ul {
-      list-style: none;
-      padding-left: 0;
-    }
-
-    .card-content li {
-      padding-left: 20px;
-      position: relative;
-    }
-
-    .card-content li:before {
-      content: '•';
-      position: absolute;
-      left: 5px;
-    }
-
-    .card-content input[type="checkbox"] {
-      margin-right: 8px;
-    }
-
-    .card-content a {
-      color: var(--linkColor);
-      text-decoration: underline;
-    }
-
-    .card-content a:hover {
-      color: var(--linkColorHover);
+    .card-textarea,
+    .title-input {
+      width: 100%;
+      resize: none;
+      outline: none;
+      border: none;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      overflow: hidden;
     }
 
     .card-textarea {
-      width: 100%;
-      border: none;
-      background: var(--transparent);
-      resize: none;
-      font-family: inherit;
-      font-size: inherit;
-      overflow: hidden;
-      outline: none;
-      border-radius: 2px;
-      padding: 2px;
+      min-height: 60px;
     }
 
-    .delete-btn {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      background: var(--btnDeleteBg);
-      color: var(--btnDeleteText);
-      border: none;
-      width: 24px;
-      height: 24px;
-      border-radius: 4px;
-      cursor: pointer;
-      display: none;
-      font-weight: bold;
-      font-size: 16px;
-      line-height: 1;
+    .title-input {
+      text-align: center;
     }
 
-    .delete-btn:hover {
-      background: var(--btnDeleteBgHover);
+    .modal-overlay {
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(2px);
     }
 
-    .modal {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: var(--modalOverlay);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
+    .card-content ul {
+      list-style-type: disc;
+      padding-left: 1.25rem;
     }
 
-    .modal-content {
-      background: var(--modalBg);
-      padding: 24px;
-      border-radius: 8px;
-      max-width: 400px;
-      width: 90%;
+    .card-content strong {
+      font-weight: 700;
     }
 
-    .modal-content p {
-      margin-bottom: 20px;
-      font-size: 16px;
+    .column-container {
+      transition: all 0.3s ease;
+      min-width: 50px;
     }
 
-    .modal-buttons {
-      display: flex;
-      gap: 10px;
-      justify-content: flex-end;
+    .collapsed {
+      flex: 0 0 50px !important;
     }
 
-    .modal-buttons button {
-      padding: 8px 16px;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 14px;
+    .collapsed .header-wrapper {
+      flex-direction: column !important;
+      padding-top: 1rem;
     }
 
-    .modal-buttons .yes-btn {
-      background: var(--btnDeleteBg);
-      color: var(--btnDeleteText);
+    .collapsed .toggle-btn {
+      position: relative !important;
+      left: 0 !important;
+      margin-bottom: 1rem;
     }
 
-    .modal-buttons .no-btn {
-      background: var(--modalBtnCancelBg);
-      color: var(--modalBtnCancelText);
+    .collapsed .rotated-text {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      white-space: nowrap;
+    }
+
+    .collapsed .kanban-col,
+    .collapsed .count-badge {
+      display: none !important;
     }
   </style>
 </head>
-<body>
-  <div id="app"></div>
+
+<body
+  class="bg-gray-200 dark:bg-gray-950 h-screen flex flex-col font-sans transition-colors duration-300 overflow-hidden">
+
+  <header
+    class="bg-white dark:bg-gray-900 shadow-md z-10 shrink-0 h-16 px-6 flex items-center relative justify-between">
+    <button id="theme-toggle"
+      class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 p-2 rounded-lg">
+      <i id="theme-toggle-dark-icon" class="fa-solid fa-moon hidden"></i>
+      <i id="theme-toggle-light-icon" class="fa-solid fa-sun hidden"></i>
+    </button>
+
+    <div class="flex flex-col items-center absolute left-1/2 -translate-x-1/2">
+      <div class="flex items-center gap-3">
+        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="24" height="24" rx="4" fill="#3b82f6" />
+          <rect x="4" y="5" width="4" height="14" rx="1" fill="white" />
+          <rect x="10" y="5" width="4" height="10" rx="1" fill="white" />
+          <rect x="16" y="5" width="4" height="14" rx="1" fill="white" />
+        </svg>
+        <h1 class="text-xl font-bold text-gray-800 dark:text-white">Kanban Board</h1>
+      </div>
+      <span id="board-name-display"
+        class="text-[10px] uppercase tracking-widest text-gray-400 dark:text-gray-500 font-semibold">Default
+        Board</span>
+    </div>
+
+    <button id="add-card-btn"
+      class="w-8 h-8 rounded-lg bg-green-500 hover:bg-green-600 text-white flex items-center justify-center font-bold">+</button>
+  </header>
+
+  <main class="flex-1 p-4 overflow-x-auto overflow-y-hidden">
+    <div class="flex h-full gap-4 min-w-[800px]">
+
+      <div class="column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-md h-full"
+        id="container-col-1">
+        <div
+          class="header-wrapper p-3 font-semibold text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-800 flex justify-center items-center relative">
+          <button onclick="toggleCollapse(this.closest('.column-container'))"
+            class="toggle-btn absolute left-3 hover:text-blue-500 transition-colors">
+            <i class="fa-solid fa-chevron-down text-xs toggle-icon"></i>
+          </button>
+          <span class="rotated-text cursor-pointer" id="title-col-1">To Do</span>
+          <span
+            class="absolute right-3 text-xs bg-gray-200 dark:bg-gray-800 px-2 py-0.5 rounded-full count-badge">0</span>
+        </div>
+        <div class="kanban-col flex-1 p-2 overflow-y-auto space-y-2" id="col-1"></div>
+      </div>
+
+      <div class="column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-md h-full"
+        id="container-col-2">
+        <div
+          class="header-wrapper p-3 font-semibold text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-800 flex justify-center items-center relative">
+          <button onclick="toggleCollapse(this.closest('.column-container'))"
+            class="toggle-btn absolute left-3 hover:text-blue-500 transition-colors">
+            <i class="fa-solid fa-chevron-down text-xs toggle-icon"></i>
+          </button>
+          <span class="rotated-text cursor-pointer" id="title-col-2">In Progress</span>
+          <span
+            class="absolute right-3 text-xs bg-gray-200 dark:bg-gray-800 px-2 py-0.5 rounded-full count-badge">0</span>
+        </div>
+        <div class="kanban-col flex-1 p-2 overflow-y-auto space-y-2" id="col-2"></div>
+      </div>
+
+      <div class="column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-md h-full"
+        id="container-col-3">
+        <div
+          class="header-wrapper p-3 font-semibold text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-800 flex justify-center items-center relative">
+          <button onclick="toggleCollapse(this.closest('.column-container'))"
+            class="toggle-btn absolute left-3 hover:text-blue-500 transition-colors">
+            <i class="fa-solid fa-chevron-down text-xs toggle-icon"></i>
+          </button>
+          <span class="rotated-text cursor-pointer" id="title-col-3">Review</span>
+          <span
+            class="absolute right-3 text-xs bg-gray-200 dark:bg-gray-800 px-2 py-0.5 rounded-full count-badge">0</span>
+        </div>
+        <div class="kanban-col flex-1 p-2 overflow-y-auto space-y-2" id="col-3"></div>
+      </div>
+
+      <div class="column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-md h-full"
+        id="container-col-4">
+        <div
+          class="header-wrapper p-3 font-semibold text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-800 flex justify-center items-center relative">
+          <button onclick="toggleCollapse(this.closest('.column-container'))"
+            class="toggle-btn absolute left-3 hover:text-blue-500 transition-colors">
+            <i class="fa-solid fa-chevron-down text-xs toggle-icon"></i>
+          </button>
+          <span class="rotated-text cursor-pointer" id="title-col-4">Done</span>
+          <span
+            class="absolute right-3 text-xs bg-gray-200 dark:bg-gray-800 px-2 py-0.5 rounded-full count-badge">0</span>
+        </div>
+        <div class="kanban-col flex-1 p-2 overflow-y-auto space-y-2" id="col-4"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="delete-modal" class="modal-overlay fixed inset-0 hidden items-center justify-center z-50">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-80">
+      <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-2">Delete Card?</h3>
+      <p class="text-gray-600 dark:text-gray-400 text-sm mb-6">This action cannot be undone.</p>
+      <div class="flex justify-end gap-3">
+        <button id="cancel-delete"
+          class="px-4 py-2 rounded text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">Cancel</button>
+        <button id="confirm-delete" class="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-600">Delete</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    // Theme system
-    const themes = {
-      light: {
-        // Page background
-        pageBg: '#f5f5f5',
-        
-        // Column styling
-        columnHeaderBg: '#e0e0e0',
-        columnBodyBg: '#eeeeee',
-        
-        // Card styling
-        cardBg: '#fffacd',
-        cardBorderLeft: '#74D4FF',
-        cardShadow: 'rgba(0, 0, 0, 0.2)',
-        
-        // Buttons
-        btnAddBg: '#4CAF50',
-        btnAddBgHover: '#45a049',
-        btnAddText: '#ffffff',
-        btnDeleteBg: '#f44336',
-        btnDeleteBgHover: '#d32f2f',
-        btnDeleteText: '#ffffff',
-        
-        // Drag and drop
-        dropMarker: '#7fb3d5',
-        cardDragOpacity: '0.5',
-        
-        // Links
-        linkColor: '#268bd2',
-        linkColorHover: '#1c6ea4',
-        
-        // Modal
-        modalOverlay: 'rgba(0, 0, 0, 0.5)',
-        modalBg: '#ffffff',
-        modalBtnCancelBg: '#e0e0e0',
-        modalBtnCancelText: '#000000',
-        
-        // Shadows (for elevation)
-        shadowLight: 'rgba(0, 0, 0, 0.2)',
-        shadowMedium: 'rgba(0, 0, 0, 0.7)',
-        
-        // Transparent/special
-        transparent: 'transparent'
-      }
-    };
+    // --- Persistence Configuration ---
+    function getBoardName() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('board') || 'default';
+    }
 
-    // Apply theme to CSS
-    function applyTheme(themeName) {
-      const theme = themes[themeName];
-      const root = document.documentElement;
-      
-      for (const [key, value] of Object.entries(theme)) {
-        root.style.setProperty(`--${key}`, value);
+    const STORAGE_KEY = `kanbanData_${getBoardName()}`;
+    const boardName = getBoardName();
+    const boardNameDisplay = boardName.charAt(0).toUpperCase() + boardName.slice(1);
+
+    document.getElementById('board-name-display').innerText = `${boardNameDisplay} Board`;
+
+    let cardIdCounter = 0;
+    let draggedCard = null;
+    let cardToDelete = null;
+
+    const addBtn = document.getElementById('add-card-btn');
+    const columns = document.querySelectorAll('.kanban-col');
+    const columnContainers = document.querySelectorAll('.column-container');
+    const deleteModal = document.getElementById('delete-modal');
+    const themeToggleBtn = document.getElementById('theme-toggle');
+
+    function saveToLocalStorage() {
+      const data = { columns: {}, collapsed: {}, titles: {} };
+      columnContainers.forEach(container => {
+        const colId = container.id.replace('container-', '');
+        const colElement = document.getElementById(colId);
+        const titleElement = document.getElementById(`title-${colId}`);
+        const cards = [];
+        colElement.querySelectorAll('.card').forEach(card => {
+          cards.push({ text: card.querySelector('.card-content').dataset.rawText });
+        });
+        data.columns[colId] = cards;
+        data.collapsed[colId] = container.classList.contains('collapsed');
+        data.titles[colId] = titleElement.innerText;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadFromLocalStorage() {
+      const savedData = localStorage.getItem(STORAGE_KEY);
+      columns.forEach(col => col.innerHTML = '');
+      if (savedData) {
+        const data = JSON.parse(savedData);
+        Object.keys(data.columns).forEach(colId => {
+          data.columns[colId].forEach(cardData => createCard(cardData.text, document.getElementById(colId), false));
+        });
+        if (data.titles) {
+          Object.keys(data.titles).forEach(colId => {
+            const el = document.getElementById(`title-${colId}`);
+            if (el) el.innerText = data.titles[colId];
+          });
+        }
+        if (data.collapsed) {
+          Object.keys(data.collapsed).forEach(colId => {
+            if (data.collapsed[colId]) {
+              const container = document.getElementById(`container-${colId}`);
+              if (container) {
+                container.classList.add('collapsed');
+                container.querySelector('.toggle-icon').classList.replace('fa-chevron-down', 'fa-chevron-right');
+              }
+            }
+          });
+        }
+      } else {
+        createCard(`**Welcome!**\n- Drag items\n- Double-click headers to rename`, document.getElementById('col-1'), false);
+      }
+      updateCounts();
+    }
+
+    // --- Interaction Logic ---
+    function toggleCollapse(container) {
+      container.classList.toggle('collapsed');
+      const icon = container.querySelector('.toggle-icon');
+      if (container.classList.contains('collapsed')) {
+        icon.classList.replace('fa-chevron-down', 'fa-chevron-right');
+      } else {
+        icon.classList.replace('fa-chevron-right', 'fa-chevron-down');
+      }
+      saveToLocalStorage();
+    }
+
+    document.querySelectorAll('.rotated-text').forEach(titleSpan => {
+      titleSpan.addEventListener('dblclick', () => {
+        const currentText = titleSpan.innerText;
+        const input = document.createElement('input');
+        input.className = "title-input font-semibold";
+        input.value = currentText;
+        titleSpan.replaceWith(input);
+        input.focus();
+        const finishEdit = () => {
+          const newText = input.value.trim() || currentText;
+          titleSpan.innerText = newText;
+          input.replaceWith(titleSpan);
+          saveToLocalStorage();
+        };
+        input.addEventListener('blur', finishEdit);
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); finishEdit(); }
+        });
+      });
+    });
+
+    function updateThemeUI() {
+      const isDark = document.documentElement.classList.contains('dark');
+      document.getElementById('theme-toggle-light-icon').classList.toggle('hidden', !isDark);
+      document.getElementById('theme-toggle-dark-icon').classList.toggle('hidden', isDark);
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('color-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      updateThemeUI();
+    });
+
+    if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+    updateThemeUI();
+
+    function parseMarkdown(text) {
+      let safeText = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      safeText = safeText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      const lines = safeText.split('\n');
+      let result = '';
+      let inList = false;
+      lines.forEach((line, index) => {
+        const trimmedLine = line.trim();
+        if (trimmedLine.startsWith('- ')) {
+          if (!inList) { result += '<ul>'; inList = true; }
+          result += `<li>${trimmedLine.substring(2)}</li>`;
+        } else {
+          if (inList) { result += '</ul>'; inList = false; }
+          result += line + (index < lines.length - 1 ? '<br>' : '');
+        }
+      });
+      if (inList) result += '</ul>';
+      return result;
+    }
+
+    function createCard(text = "", targetColumn, isNew = true) {
+      cardIdCounter++;
+      const card = document.createElement('div');
+      card.className = "card p-3 rounded shadow-sm text-sm relative group min-h-[60px] flex flex-col justify-center mb-2";
+      card.draggable = true;
+      card.addEventListener('dragstart', (e) => {
+        if (card.querySelector('textarea')) { e.preventDefault(); return; }
+        draggedCard = card;
+        card.classList.add('dragging');
+      });
+      card.addEventListener('dragend', () => {
+        card.classList.remove('dragging');
+        draggedCard = null;
+        document.querySelectorAll('.drop-indicator').forEach(el => el.remove());
+      });
+      const deleteBtn = document.createElement('button');
+      deleteBtn.className = "absolute top-1 right-1 text-gray-400 hover:text-red-500 hidden group-hover:block px-1 z-10";
+      deleteBtn.innerHTML = '<i class="fa-solid fa-trash-can text-xs"></i>';
+      deleteBtn.onclick = (e) => { e.stopPropagation(); cardToDelete = card; deleteModal.classList.replace('hidden', 'flex'); };
+      const contentDiv = document.createElement('div');
+      contentDiv.className = "card-content break-words pointer-events-none";
+      contentDiv.dataset.rawText = text;
+      contentDiv.innerHTML = parseMarkdown(text);
+      card.appendChild(deleteBtn);
+      card.appendChild(contentDiv);
+      card.addEventListener('click', () => enterEditMode(card, contentDiv));
+      targetColumn.appendChild(card);
+      if (isNew) {
+        if (text === "") enterEditMode(card, contentDiv);
+        saveToLocalStorage();
       }
     }
 
-    // Initialize with light theme
-    applyTheme('light');
-
-    // Get board ID from URL query parameter, default to 'default'
-    const params = new URLSearchParams(window.location.search);
-    const boardId = params.get('board') || 'default';
-    const STORAGE_KEY = 'kanban_board_data_' + boardId;
-
-    class KanbanApp {
-      constructor() {
-        this.state = {
-          boardTitle: 'Kanban Board',
-          columns: [
-            { id: 1, title: 'To Do', cards: [], collapsed: false },
-            { id: 2, title: 'In Progress', cards: [], collapsed: false },
-            { id: 3, title: 'Review', cards: [], collapsed: false },
-            { id: 4, title: 'Done', cards: [], collapsed: false }
-          ],
-          draggedCard: null,
-          draggedFromColumn: null,
-          deleteModal: { show: false, cardId: null, columnId: null },
-          nextCardId: 1
-        };
-
-        this.loadFromStorage();
-        this.render();
-      }
-
-      loadFromStorage() {
-        try {
-          const data = localStorage.getItem(STORAGE_KEY);
-          if (data) {
-            const saved = JSON.parse(data);
-            this.state.boardTitle = saved.boardTitle || this.state.boardTitle;
-            this.state.columns = saved.columns || this.state.columns;
-            let maxId = 0;
-            for (let i = 0; i < this.state.columns.length; i++) {
-              const col = this.state.columns[i];
-              for (let j = 0; j < col.cards.length; j++) {
-                if (col.cards[j].id > maxId) {
-                  maxId = col.cards[j].id;
-                }
-              }
-            }
-            this.state.nextCardId = maxId + 1;
-          }
-        } catch (e) {
-          console.error('Failed to load from storage:', e);
-        }
-      }
-
-      saveToStorage() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            boardTitle: this.state.boardTitle,
-            columns: this.state.columns.map(col => ({
-              id: col.id,
-              title: col.title,
-              collapsed: col.collapsed,
-              cards: col.cards.map(card => ({
-                id: card.id,
-                content: card.content
-              }))
-            }))
-          }));
-        } catch (e) {
-          console.error('Failed to save to storage:', e);
-        }
-      }
-
-      addCard() {
-        const firstColumn = this.state.columns[0];
-        firstColumn.cards.push({
-          id: this.state.nextCardId++,
-          content: '',
-          editing: true
-        });
-        this.saveToStorage();
-        this.render();
-        
-        const self = this;
-        setTimeout(function() {
-          const lastCard = firstColumn.cards[firstColumn.cards.length - 1];
-          const textarea = document.querySelector('textarea[data-card-id="' + lastCard.id + '"]');
-          if (textarea) {
-            textarea.focus();
-            self.autoResize(textarea);
-          }
-        }, 0);
-      }
-
-      deleteCard(columnId, cardId) {
-        this.state.deleteModal = { show: true, cardId: cardId, columnId: columnId };
-        this.render();
-      }
-
-      confirmDelete() {
-        const columnId = this.state.deleteModal.columnId;
-        const cardId = this.state.deleteModal.cardId;
-        const column = this.state.columns.find(c => c.id === columnId);
-        if (column) {
-          column.cards = column.cards.filter(card => card.id !== cardId);
-          this.saveToStorage();
-        }
-        this.state.deleteModal = { show: false, cardId: null, columnId: null };
-        this.render();
-      }
-
-      cancelDelete() {
-        this.state.deleteModal = { show: false, cardId: null, columnId: null };
-        this.render();
-      }
-
-      toggleCollapse(columnId) {
-        const column = this.state.columns.find(c => c.id === columnId);
-        if (column) {
-          column.collapsed = !column.collapsed;
-          this.saveToStorage();
-          this.render();
-        }
-      }
-
-      handleDragStart(e, card, column) {
-        this.state.draggedCard = card;
-        this.state.draggedFromColumn = column;
-        e.dataTransfer.effectAllowed = 'move';
-        e.target.classList.add('dragging', 'inactive-card');
-      }
-
-      handleDragEnd(e) {
-        e.target.classList.remove('dragging', 'inactive-card');
-        const allCards = document.querySelectorAll('.card');
-        for (let i = 0; i < allCards.length; i++) {
-          allCards[i].classList.remove('dragging', 'inactive-card');
-        }
-        const markers = document.querySelectorAll('.drop-marker');
-        for (let i = 0; i < markers.length; i++) {
-          markers[i].remove();
-        }
-        this.state.draggedCard = null;
-        this.state.draggedFromColumn = null;
-      }
-
-      getDragAfterElement(container, y) {
-        const draggableElements = container.querySelectorAll('.card:not(.dragging)');
-        let result = null;
-        let closestOffset = Number.POSITIVE_INFINITY;
-        
-        for (let i = 0; i < draggableElements.length; i++) {
-          const element = draggableElements[i];
-          const rect = element.getBoundingClientRect();
-          const offset = rect.top - y;
-          if (offset > 0 && offset < closestOffset) {
-            closestOffset = offset;
-            result = element;
-          }
-        }
-        return result;
-      }
-
-      handleDragOverColumn(e, column) {
-        e.preventDefault();
-        e.stopPropagation();
-
-        if (!this.state.draggedCard) {
-          return;
-        }
-
-        const markers = document.querySelectorAll('.drop-marker');
-        for (let i = 0; i < markers.length; i++) {
-          markers[i].remove();
-        }
-
-        const columnEl = document.getElementById('column-' + column.id);
-        if (!columnEl) return;
-        
-        const cardsContainer = columnEl.querySelector('.cards-container');
-        if (!cardsContainer) return;
-        
-        const afterElement = this.getDragAfterElement(cardsContainer, e.clientY);
-
-        const marker = document.createElement('div');
-        marker.classList.add('drop-marker');
-
-        if (afterElement) {
-          cardsContainer.insertBefore(marker, afterElement);
-        } else {
-          cardsContainer.appendChild(marker);
-        }
-      }
-
-      handleDropOnColumn(e, targetColumn) {
-        e.preventDefault();
-        
-        if (!this.state.draggedCard) {
-          return;
-        }
-
-        const columnEl = document.getElementById('column-' + targetColumn.id);
-        const cardsContainer = columnEl.querySelector('.cards-container');
-        const marker = cardsContainer.querySelector('.drop-marker');
-        const afterElement = marker ? marker.nextElementSibling : null;
-
-        const sourceColumn = this.state.draggedFromColumn;
-        const draggedCard = this.state.draggedCard;
-
-        sourceColumn.cards = sourceColumn.cards.filter(function(c) {
-          return c.id !== draggedCard.id;
-        });
-
-        if (afterElement) {
-          const afterCardId = parseInt(afterElement.getAttribute('data-card-id'));
-          let targetIndex = -1;
-          for (let i = 0; i < targetColumn.cards.length; i++) {
-            if (targetColumn.cards[i].id === afterCardId) {
-              targetIndex = i;
-              break;
-            }
-          }
-          targetColumn.cards.splice(targetIndex, 0, draggedCard);
-        } else {
-          targetColumn.cards.push(draggedCard);
-        }
-
-        this.state.draggedCard = null;
-        this.state.draggedFromColumn = null;
-
-        this.saveToStorage();
-        this.render();
-      }
-
-      renderMarkdown(text, cardId) {
-        const lines = text.split('\n');
-        let html = '';
-        
-        for (let i = 0; i < lines.length; i++) {
-          const line = lines[i];
-          const trimmed = line.trim();
-          if (trimmed.startsWith('- [x]') || trimmed.startsWith('-[x]')) {
-            const content = line.replace(/^-?\s*\[x\]\s*/, '');
-            html += '<div><input type="checkbox" checked data-card-id="' + cardId + '" data-line="' + i + '">' + this.processUrls(this.escapeHtml(content)) + '</div>';
-          } else if (trimmed.startsWith('- [ ]') || trimmed.startsWith('-[ ]')) {
-            const content = line.replace(/^-?\s*\[\s*\]\s*/, '');
-            html += '<div><input type="checkbox" data-card-id="' + cardId + '" data-line="' + i + '">' + this.processUrls(this.escapeHtml(content)) + '</div>';
-          } else if (trimmed.startsWith('-')) {
-            const content = line.replace(/^-\s*/, '');
-            html += '<ul><li>' + this.processBold(this.processUrls(this.escapeHtml(content))) + '</li></ul>';
-          } else {
-            html += '<div>' + (this.processBold(this.processUrls(this.escapeHtml(line))) || '<br>') + '</div>';
-          }
-        }
-        
-        return html;
-      }
-
-      processBold(text) {
-        return text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-      }
-
-      processUrls(text) {
-        const urlRegex = /(https?:\/\/[^\s<]+)/g;
-        return text.replace(urlRegex, '<a href="$1" target="_blank">$1</a>');
-      }
-
-      escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-      }
-
-      handleCardClick(card) {
-        card.editing = true;
-        this.render();
-        const self = this;
-        setTimeout(function() {
-          const textarea = document.querySelector('textarea[data-card-id="' + card.id + '"]');
-          if (textarea) {
-            textarea.focus();
-            self.autoResize(textarea);
-          }
-        }, 0);
-      }
-
-      handleCardBlur(card) {
-        card.editing = false;
-        this.saveToStorage();
-        this.render();
-      }
-
-      handleCardKeydown(e, card) {
-        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-          e.preventDefault();
-          card.editing = false;
-          this.saveToStorage();
-          this.render();
-          return;
-        }
-
-        if (e.key === 'Enter') {
-          const textarea = e.target;
-          const cursorPos = textarea.selectionStart;
-          const textBefore = textarea.value.substring(0, cursorPos);
-          const lastLineStart = textBefore.lastIndexOf('\n') + 1;
-          const currentLine = textBefore.substring(lastLineStart);
-
-          let prefix = '';
-          if (currentLine.match(/^-\s*\[x\]\s*/)) {
-            prefix = '- [x] ';
-          } else if (currentLine.match(/^-\s*\[\s*\]\s*/)) {
-            prefix = '- [ ] ';
-          } else if (currentLine.match(/^-\s+/)) {
-            prefix = '- ';
-          }
-
-          if (prefix) {
-            e.preventDefault();
-            const textAfter = textarea.value.substring(cursorPos);
-            textarea.value = textBefore + '\n' + prefix + textAfter;
-            textarea.selectionStart = textarea.selectionEnd = cursorPos + prefix.length + 1;
-            card.content = textarea.value;
-            this.autoResize(textarea);
-          }
-        }
-      }
-
-      autoResize(textarea) {
+    function enterEditMode(card, contentDiv) {
+      if (card.querySelector('textarea')) return;
+      card.draggable = false;
+      const textarea = document.createElement('textarea');
+      textarea.className = "card-textarea";
+      textarea.value = contentDiv.dataset.rawText;
+      contentDiv.style.display = 'none';
+      card.appendChild(textarea);
+      const autoResize = () => {
         textarea.style.height = 'auto';
         textarea.style.height = textarea.scrollHeight + 'px';
-      }
-
-      handleInput(e, card) {
-        card.content = e.target.value;
-        this.autoResize(e.target);
-      }
-
-      handleTitleInput(e) {
-        this.state.boardTitle = e.target.value.replace(/\n/g, '');
-        this.autoResize(e.target);
-        this.saveToStorage();
-      }
-
-      handleColumnTitleInput(e, column) {
-        column.title = e.target.value.replace(/\n/g, '');
-        this.autoResize(e.target);
-        this.saveToStorage();
-      }
-
-      handleCheckboxChange(cardId, lineIndex, checked) {
-        let column, card;
-        for (let i = 0; i < this.state.columns.length; i++) {
-          const col = this.state.columns[i];
-          card = col.cards.find(c => c.id === cardId);
-          if (card) {
-            column = col;
-            break;
-          }
-        }
-
-        if (card) {
-          const lines = card.content.split('\n');
-          if (lineIndex < lines.length) {
-            const line = lines[lineIndex];
-            if (checked) {
-              lines[lineIndex] = line.replace(/^(-?\s*)\[\s*\]/, '$1[x]');
-            } else {
-              lines[lineIndex] = line.replace(/^(-?\s*)\[x\]/, '$1[ ]');
-            }
-            card.content = lines.join('\n');
-            this.saveToStorage();
-            this.render();
-          }
-        }
-      }
-
-      handleTitleKeydown(e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-        }
-      }
-
-      render() {
-        const app = document.getElementById('app');
-        const self = this;
-        
-        let columnsHtml = '';
-        for (let i = 0; i < this.state.columns.length; i++) {
-          const column = this.state.columns[i];
-          let cardsHtml = '';
-          for (let j = 0; j < column.cards.length; j++) {
-            const card = column.cards[j];
-            cardsHtml += '<div class="card ' + (card.editing ? 'editing' : '') + '" data-card-id="' + card.id + '" data-column-id="' + column.id + '" draggable="' + (!card.editing) + '">';
-            cardsHtml += '<button class="delete-btn" data-card-id="' + card.id + '" data-column-id="' + column.id + '">×</button>';
-            
-            if (!card.editing) {
-              cardsHtml += '<div class="card-content">' + this.renderMarkdown(card.content, card.id) + '</div>';
-            }
-            
-            if (card.editing) {
-              cardsHtml += '<textarea class="card-textarea" data-card-id="' + card.id + '" rows="1">' + card.content + '</textarea>';
-            }
-            
-            cardsHtml += '</div>';
-          }
-          
-          columnsHtml += '<div id="column-' + column.id + '" class="column ' + (column.collapsed ? 'collapsed' : '') + '" data-column-id="' + column.id + '">';
-          columnsHtml += '<div class="column-header">';
-          columnsHtml += '<textarea class="column-title" data-column-id="' + column.id + '" rows="1">' + column.title + '</textarea>';
-          columnsHtml += '<button class="collapse-btn" data-column-id="' + column.id + '">▼</button>';
-          columnsHtml += '</div>';
-          columnsHtml += '<div class="cards-container" data-column-id="' + column.id + '">' + cardsHtml + '</div>';
-          columnsHtml += '</div>';
-        }
-
-        let modalHtml = '';
-        if (this.state.deleteModal.show) {
-          modalHtml = '<div class="modal" id="delete-modal">';
-          modalHtml += '<div class="modal-content">';
-          modalHtml += '<p>Are you sure you want to delete this card?</p>';
-          modalHtml += '<div class="modal-buttons">';
-          modalHtml += '<button class="no-btn" id="cancel-delete">No</button>';
-          modalHtml += '<button class="yes-btn" id="confirm-delete">Yes</button>';
-          modalHtml += '</div></div></div>';
-        }
-
-        app.innerHTML = '<div class="header-container">' +
-          '<textarea class="board-title" rows="1" id="board-title-input">' + this.state.boardTitle + '</textarea>' +
-          '<button class="add-card-btn" id="add-card-btn">+</button>' +
-          '</div>' +
-          '<div class="columns" id="columns-container">' + columnsHtml + '</div>' + modalHtml;
-        this.attachEventListeners();
-      }
-
-      attachEventListeners() {
-        const self = this;
-
-        const boardTitle = document.getElementById('board-title-input');
-        if (boardTitle) {
-          boardTitle.addEventListener('input', function(e) { self.handleTitleInput(e); });
-          boardTitle.addEventListener('keydown', function(e) { self.handleTitleKeydown(e); });
-          this.autoResize(boardTitle);
-        }
-
-        const addBtn = document.getElementById('add-card-btn');
-        if (addBtn) {
-          addBtn.addEventListener('click', function() { self.addCard(); });
-        }
-
-        const columnTitles = document.querySelectorAll('.column-title');
-        for (let i = 0; i < columnTitles.length; i++) {
-          const textarea = columnTitles[i];
-          const columnId = parseInt(textarea.getAttribute('data-column-id'));
-          const column = this.state.columns.find(c => c.id === columnId);
-          textarea.addEventListener('input', function(e) { self.handleColumnTitleInput(e, column); });
-          textarea.addEventListener('keydown', function(e) { self.handleTitleKeydown(e); });
-          this.autoResize(textarea);
-        }
-
-        const collapseBtns = document.querySelectorAll('.collapse-btn');
-        for (let i = 0; i < collapseBtns.length; i++) {
-          const btn = collapseBtns[i];
-          const columnId = parseInt(btn.getAttribute('data-column-id'));
-          btn.addEventListener('click', function() { self.toggleCollapse(columnId); });
-        }
-
-        const containers = document.querySelectorAll('.cards-container');
-        for (let i = 0; i < containers.length; i++) {
-          const container = containers[i];
-          const columnId = parseInt(container.getAttribute('data-column-id'));
-          const column = this.state.columns.find(function(c) { return c.id === columnId; });
-          if (column) {
-            container.addEventListener('dragover', function(e) { self.handleDragOverColumn(e, column); });
-            container.addEventListener('drop', function(e) { self.handleDropOnColumn(e, column); });
-          }
-        }
-
-        const cards = document.querySelectorAll('.card');
-        for (let i = 0; i < cards.length; i++) {
-          const cardEl = cards[i];
-          const cardId = parseInt(cardEl.getAttribute('data-card-id'));
-          const columnId = parseInt(cardEl.getAttribute('data-column-id'));
-          const column = this.state.columns.find(c => c.id === columnId);
-          const card = column.cards.find(c => c.id === cardId);
-
-          if (!card.editing) {
-            cardEl.addEventListener('click', function(e) {
-              if (!e.target.classList.contains('delete-btn') && e.target.type !== 'checkbox') {
-                self.handleCardClick(card);
-              }
-            });
-          }
-
-          cardEl.addEventListener('dragstart', function(e) { self.handleDragStart(e, card, column); });
-          cardEl.addEventListener('dragend', function(e) { self.handleDragEnd(e); });
-        }
-
-        const cardTextareas = document.querySelectorAll('.card-textarea');
-        for (let i = 0; i < cardTextareas.length; i++) {
-          const textarea = cardTextareas[i];
-          const cardId = parseInt(textarea.getAttribute('data-card-id'));
-          let column, card;
-          for (let j = 0; j < this.state.columns.length; j++) {
-            const col = this.state.columns[j];
-            card = col.cards.find(c => c.id === cardId);
-            if (card) {
-              column = col;
-              break;
-            }
-          }
-
-          textarea.addEventListener('input', function(e) { self.handleInput(e, card); });
-          textarea.addEventListener('blur', function() { self.handleCardBlur(card); });
-          textarea.addEventListener('keydown', function(e) { self.handleCardKeydown(e, card); });
-          this.autoResize(textarea);
-        }
-
-        const deleteBtns = document.querySelectorAll('.delete-btn');
-        for (let i = 0; i < deleteBtns.length; i++) {
-          const btn = deleteBtns[i];
-          const cardId = parseInt(btn.getAttribute('data-card-id'));
-          const columnId = parseInt(btn.getAttribute('data-column-id'));
-          btn.addEventListener('click', function(e) {
-            e.stopPropagation();
-            self.deleteCard(columnId, cardId);
-          });
-        }
-
-        const checkboxes = document.querySelectorAll('.card-content input[type="checkbox"]');
-        for (let i = 0; i < checkboxes.length; i++) {
-          const checkbox = checkboxes[i];
-          const cardId = parseInt(checkbox.getAttribute('data-card-id'));
-          const lineIndex = parseInt(checkbox.getAttribute('data-line'));
-          checkbox.addEventListener('change', function(e) {
-            self.handleCheckboxChange(cardId, lineIndex, e.target.checked);
-          });
-        }
-
-        const confirmBtn = document.getElementById('confirm-delete');
-        const cancelBtn = document.getElementById('cancel-delete');
-        const modal = document.getElementById('delete-modal');
-        
-        if (confirmBtn) {
-          confirmBtn.addEventListener('click', function() { self.confirmDelete(); });
-        }
-        if (cancelBtn) {
-          cancelBtn.addEventListener('click', function() { self.cancelDelete(); });
-        }
-        if (modal) {
-          modal.addEventListener('click', function(e) {
-            if (e.target === modal) {
-              self.cancelDelete();
-            }
-          });
-        }
-      }
+      };
+      textarea.addEventListener('input', autoResize);
+      textarea.focus();
+      autoResize();
+      textarea.addEventListener('blur', () => {
+        contentDiv.dataset.rawText = textarea.value;
+        contentDiv.innerHTML = parseMarkdown(textarea.value);
+        contentDiv.style.display = 'block';
+        textarea.remove();
+        card.draggable = true;
+        saveToLocalStorage();
+      });
     }
 
-    new KanbanApp();
+    const dropIndicator = document.createElement('div');
+    dropIndicator.className = 'drop-indicator';
+
+    columns.forEach(column => {
+      column.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (!draggedCard) return;
+        const draggableElements = [...column.querySelectorAll('.card:not(.dragging)')];
+        const afterElement = draggableElements.reduce((closest, child) => {
+          const box = child.getBoundingClientRect();
+          const offset = e.clientY - box.top - box.height / 2;
+          return (offset < 0 && offset > closest.offset) ? { offset, element: child } : closest;
+        }, { offset: Number.NEGATIVE_INFINITY }).element;
+        if (!afterElement) column.appendChild(dropIndicator);
+        else column.insertBefore(dropIndicator, afterElement);
+      });
+      column.addEventListener('drop', () => {
+        if (!draggedCard) return;
+        column.insertBefore(draggedCard, dropIndicator);
+        dropIndicator.remove();
+        updateCounts();
+        saveToLocalStorage();
+      });
+    });
+
+    document.getElementById('confirm-delete').onclick = () => {
+      if (cardToDelete) { cardToDelete.remove(); updateCounts(); saveToLocalStorage(); }
+      deleteModal.classList.replace('flex', 'hidden');
+    };
+    document.getElementById('cancel-delete').onclick = () => deleteModal.classList.replace('flex', 'hidden');
+    addBtn.onclick = () => createCard("", document.getElementById('col-1'));
+
+    function updateCounts() {
+      columns.forEach(col => {
+        const badge = col.parentElement.querySelector('.count-badge');
+        if (badge) badge.innerText = col.querySelectorAll('.card').length;
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', loadFromLocalStorage);
   </script>
 </body>
+
 </html>
