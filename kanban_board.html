@@ -103,7 +103,7 @@
     }
 
     .card-textarea {
-      min-height: 60px;
+      min-height: 80px;
     }
 
     .title-input {
@@ -131,6 +131,19 @@
 
     .dark .card-content a {
       color: #60a5fa;
+    }
+
+    /* Fixed Checkbox Alignment */
+    .task-checkbox {
+      accent-color: var(--brand-blue);
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      margin: 0;
+      cursor: pointer;
+      align-self: flex-start;
+      position: relative;
+      top: 3px;
     }
 
     .column-container {
@@ -249,12 +262,11 @@
   </header>
 
   <main class="flex-1 p-4 overflow-x-auto overflow-y-hidden">
-    <div class="flex h-full gap-4 min-w-[1000px]" id="board-container">
-    </div>
+    <div class="flex h-full gap-4 min-w-[1000px]" id="board-container"></div>
   </main>
 
   <div id="delete-modal" class="modal-overlay fixed inset-0 hidden items-center justify-center z-50">
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-80">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-80 modal-content">
       <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-2">Delete Card?</h3>
       <p class="text-gray-600 dark:text-gray-400 text-sm mb-6">This action cannot be undone.</p>
       <div class="flex justify-end gap-3">
@@ -266,7 +278,7 @@
   </div>
 
   <div id="settings-modal" class="modal-overlay fixed inset-0 hidden items-center justify-center z-50">
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-96 max-h-[90vh] flex flex-col">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-96 max-h-[90vh] flex flex-col modal-content">
       <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4">Board Settings</h3>
       <div class="space-y-6 overflow-y-auto flex-1 pr-2">
         <div>
@@ -315,7 +327,6 @@
   </div>
 
   <script>
-    // --- APP CONSTANTS ---
     const TAG_COLORS = {
       blue: 'bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-200',
       green: 'bg-green-100 text-green-700 dark:bg-green-900/60 dark:text-green-200',
@@ -326,7 +337,6 @@
     const SWATCH_HEX = { blue: '#3b82f6', green: '#22c55e', red: '#ef4444', yellow: '#eab308', purple: '#a855f7' };
     const APP_SIGNATURE = "StickyNotesKanban";
 
-    // --- STATE ---
     let state = {
       columns: {
         'col-1': { title: 'To Do', cards: [], collapsed: false },
@@ -334,26 +344,20 @@
         'col-3': { title: 'Review', cards: [], collapsed: false },
         'col-4': { title: 'Done', cards: [], collapsed: false }
       },
-      availableTags: [
-        { name: 'Urgent', color: 'red' },
-        { name: 'Review', color: 'purple' }
-      ],
+      availableTags: [{ name: 'Urgent', color: 'red' }, { name: 'Review', color: 'purple' }],
       selectedTagColor: 'blue'
     };
 
     let draggedCardInfo = null;
     let cardToDeleteInfo = null;
 
-    // --- STORAGE ---
     function getBoardName() {
       const params = new URLSearchParams(window.location.search);
       return params.get('board') || 'default';
     }
     const STORAGE_KEY = `kanbanData_${getBoardName()}`;
 
-    function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, app: APP_SIGNATURE }));
-    }
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, app: APP_SIGNATURE })); }
 
     function load() {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -368,27 +372,22 @@
             };
           });
           state.availableTags = data.availableTags || state.availableTags;
-        } else {
-          state = { ...state, ...data };
-        }
+        } else { state = { ...state, ...data }; }
       } else {
-        state.columns['col-1'].cards.push({ text: "**Welcome!**\n- Double click titles to rename\n- Drag and drop to move", tags: [] });
+        state.columns['col-1'].cards.push({ text: "**Welcome!**\n- [ ] Checkbox example\n- [x] Done example", tags: [] });
       }
       renderBoard();
       renderSettingsTags();
       initSettingsColorPicker();
     }
 
-    // --- RENDERING ---
     function renderBoard() {
       const container = document.getElementById('board-container');
       container.innerHTML = '';
-
       Object.keys(state.columns).forEach(colId => {
         const col = state.columns[colId];
         const colDiv = document.createElement('div');
         colDiv.className = `column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800 h-full ${col.collapsed ? 'collapsed' : ''}`;
-
         colDiv.innerHTML = `
           <div class="header-wrapper p-3 font-semibold text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-800 flex justify-center items-center relative">
             <button class="toggle-btn absolute left-3 hover:text-[var(--brand-blue)] transition-colors">
@@ -397,15 +396,8 @@
             <span class="rotated-text cursor-pointer text-sm column-title">${col.title}</span>
             <span class="absolute right-3 text-[10px] bg-gray-200 dark:bg-gray-800 px-2 py-0.5 rounded-full count-badge">${col.cards.length}</span>
           </div>
-          <div class="kanban-col flex-1 p-2 overflow-y-auto space-y-2" id="${colId}"></div>
-        `;
-
-        colDiv.querySelector('.toggle-btn').onclick = () => {
-          col.collapsed = !col.collapsed;
-          save();
-          renderBoard();
-        };
-
+          <div class="kanban-col flex-1 p-2 overflow-y-auto space-y-2" id="${colId}"></div>`;
+        colDiv.querySelector('.toggle-btn').onclick = () => { col.collapsed = !col.collapsed; save(); renderBoard(); };
         colDiv.querySelector('.column-title').ondblclick = (e) => {
           const span = e.target;
           const input = document.createElement('input');
@@ -413,44 +405,28 @@
           input.value = col.title;
           span.replaceWith(input);
           input.focus();
-          const finish = () => {
-            col.title = input.value.trim() || col.title;
-            save();
-            renderBoard();
-          };
+          const finish = () => { col.title = input.value.trim() || col.title; save(); renderBoard(); };
           input.onblur = finish;
           input.onkeydown = (ev) => { if (ev.key === 'Enter') finish(); };
         };
-
         const listDiv = colDiv.querySelector('.kanban-col');
         listDiv.ondragover = (e) => {
           e.preventDefault();
           const indicator = getIndicator();
           const afterElement = getDragAfterElement(listDiv, e.clientY);
-          if (afterElement == null) listDiv.appendChild(indicator);
-          else listDiv.insertBefore(indicator, afterElement);
+          if (afterElement == null) listDiv.appendChild(indicator); else listDiv.insertBefore(indicator, afterElement);
         };
-
         listDiv.ondrop = (e) => {
           const indicator = getIndicator();
           const afterElement = getDragAfterElement(listDiv, e.clientY);
           const cards = state.columns[draggedCardInfo.colId].cards;
           const [movedCard] = cards.splice(draggedCardInfo.cardIndex, 1);
-
           const targetCards = state.columns[colId].cards;
           const newIndex = afterElement ? [...listDiv.querySelectorAll('.card:not(.dragging)')].indexOf(afterElement) : targetCards.length;
-
           targetCards.splice(newIndex, 0, movedCard);
-          indicator.remove();
-          save();
-          renderBoard();
+          indicator.remove(); save(); renderBoard();
         };
-
-        col.cards.forEach((card, index) => {
-          const cardEl = createCardEl(card, colId, index);
-          listDiv.appendChild(cardEl);
-        });
-
+        col.cards.forEach((card, index) => listDiv.appendChild(createCardEl(card, colId, index)));
         container.appendChild(colDiv);
       });
       document.getElementById('board-name-display').innerText = `${getBoardName().toUpperCase()} BOARD`;
@@ -460,37 +436,31 @@
       const div = document.createElement('div');
       div.className = "card p-3 rounded shadow-sm text-sm relative group min-h-[60px] flex flex-col justify-center";
       div.draggable = true;
+      div.ondragstart = () => { draggedCardInfo = { colId, cardIndex: index }; div.classList.add('dragging'); };
+      div.ondragend = () => { div.classList.remove('dragging'); getIndicator().remove(); };
 
-      div.ondragstart = () => {
-        draggedCardInfo = { colId, cardIndex: index };
-        div.classList.add('dragging');
-      };
-      div.ondragend = () => {
-        div.classList.remove('dragging');
-        getIndicator().remove();
-      };
-
-      const tagsHtml = card.tags.map(tagName => {
-        const t = state.availableTags.find(at => at.name === tagName);
-        return t ? `<span class="tag-chip ${TAG_COLORS[t.color]}">${t.name}</span>` : '';
-      }).join('');
+      const hasTags = card.tags && card.tags.length > 0;
+      const tagsHtml = hasTags
+        ? `<div class="tags-display flex flex-wrap gap-1 mt-2 pt-2 border-t border-dotted border-gray-300 dark:border-gray-600">` +
+        card.tags.map(tagName => {
+          const t = state.availableTags.find(at => at.name === tagName);
+          return t ? `<span class="tag-chip ${TAG_COLORS[t.color]}">${t.name}</span>` : '';
+        }).join('') + `</div>`
+        : '';
 
       div.innerHTML = `
         <button class="delete-btn absolute top-1 right-1 text-gray-400 hover:text-red-500 hidden group-hover:block px-1 z-10">
           <i class="fa-solid fa-trash-can text-[10px]"></i>
         </button>
-        <div class="tags-display flex flex-wrap gap-1 mb-2">${tagsHtml}</div>
         <div class="card-content break-words pointer-events-none">${parseMarkdown(card.text)}</div>
-      `;
+        ${tagsHtml}`;
 
       div.querySelector('.delete-btn').onclick = (e) => {
         e.stopPropagation();
         cardToDeleteInfo = { colId, cardIndex: index };
         document.getElementById('delete-modal').classList.replace('hidden', 'flex');
       };
-
-      div.onclick = () => enterEditMode(div, colId, index);
-
+      div.onclick = (e) => { if (e.target.tagName !== 'INPUT') enterEditMode(div, colId, index); };
       return div;
     }
 
@@ -498,107 +468,72 @@
       let s = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       s = s.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
       s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s\)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-
-      let lines = s.split('\n');
-      let result = [];
-      let inList = false;
-
+      let lines = s.split('\n'), result = [], inList = false, isTask = false;
       lines.forEach(line => {
-        const trimmed = line.trim();
-        if (trimmed.startsWith('- ')) {
-          if (!inList) {
-            result.push('<ul class="list-disc list-inside ml-2 mt-1">');
-            inList = true;
-          }
+        const trimmed = line.trim(), checkboxMatch = trimmed.match(/^- \[( |x)\] (.*)/i);
+        if (checkboxMatch) {
+          if (!inList || !isTask) { if (inList) result.push('</ul>'); result.push('<ul class="list-none ml-1 mt-1">'); inList = true; isTask = true; }
+          const isChecked = checkboxMatch[1].toLowerCase() === 'x', content = checkboxMatch[2];
+          result.push(`<li class="flex items-start gap-2 mb-1 leading-tight"><input type="checkbox" ${isChecked ? 'checked' : ''} class="task-checkbox pointer-events-auto" data-content="${content}"><span class="${isChecked ? 'line-through opacity-50' : ''}">${content}</span></li>`);
+        } else if (trimmed.startsWith('- ')) {
+          if (!inList || isTask) { if (inList) result.push('</ul>'); result.push('<ul class="list-disc list-inside ml-2 mt-1">'); inList = true; isTask = false; }
           result.push(`<li>${trimmed.substring(2)}</li>`);
-        } else {
-          if (inList) {
-            result.push('</ul>');
-            inList = false;
-          }
-          result.push(line + (line.trim() ? '<br>' : ''));
-        }
+        } else { if (inList) { result.push('</ul>'); inList = false; } result.push(line + (line.trim() ? '<br>' : '')); }
       });
-
-      if (inList) result.push('</ul>');
-      return result.join('');
+      if (inList) result.push('</ul>'); return result.join('');
     }
+
+    document.getElementById('board-container').addEventListener('change', (e) => {
+      if (e.target.classList.contains('task-checkbox')) {
+        const checkbox = e.target, cardEl = checkbox.closest('.card');
+        const colId = cardEl.closest('.column-container').querySelector('.kanban-col').id;
+        const allCardsInCol = [...cardEl.parentElement.querySelectorAll('.card')];
+        const cardIndex = allCardsInCol.indexOf(cardEl);
+        const cardData = state.columns[colId].cards[cardIndex], targetContent = checkbox.dataset.content;
+        cardData.text = checkbox.checked ? cardData.text.replace(`- [ ] ${targetContent}`, `- [x] ${targetContent}`) : cardData.text.replace(`- [x] ${targetContent}`, `- [ ] ${targetContent}`);
+        save(); cardEl.querySelector('.card-content').innerHTML = parseMarkdown(cardData.text);
+      }
+    });
 
     let _indicator;
-    function getIndicator() {
-      if (!_indicator) {
-        _indicator = document.createElement('div');
-        _indicator.className = 'drop-indicator';
-      }
-      return _indicator;
-    }
-
+    function getIndicator() { if (!_indicator) { _indicator = document.createElement('div'); _indicator.className = 'drop-indicator'; } return _indicator; }
     function getDragAfterElement(container, y) {
       const draggableElements = [...container.querySelectorAll('.card:not(.dragging)')];
       return draggableElements.reduce((closest, child) => {
-        const box = child.getBoundingClientRect();
-        const offset = y - box.top - box.height / 2;
-        if (offset < 0 && offset > closest.offset) return { offset: offset, element: child };
-        else return closest;
+        const box = child.getBoundingClientRect(), offset = y - box.top - box.height / 2;
+        if (offset < 0 && offset > closest.offset) return { offset: offset, element: child }; else return closest;
       }, { offset: Number.NEGATIVE_INFINITY }).element;
     }
 
     function enterEditMode(cardEl, colId, index) {
       const card = state.columns[colId].cards[index];
-      cardEl.draggable = false;
-      cardEl.onclick = null;
-
+      cardEl.draggable = false; cardEl.onclick = null;
       const picker = document.createElement('div');
-      picker.className = 'tag-picker flex flex-wrap gap-2 mb-3 border-b border-black/5 dark:border-white/5 max-h-24 overflow-y-auto p-1';
-
+      picker.className = 'tag-picker flex flex-wrap gap-2 mt-3 pt-3 border-t border-dotted border-gray-300 dark:border-gray-600 max-h-24 overflow-y-auto p-1';
       const renderPickerTags = () => {
         picker.innerHTML = '';
         state.availableTags.forEach(tagObj => {
-          const isActive = card.tags.includes(tagObj.name);
-          const chip = document.createElement('span');
+          const isActive = card.tags.includes(tagObj.name), chip = document.createElement('span');
           chip.className = `tag-chip tag-chip-interactive transition-all ${TAG_COLORS[tagObj.color]} ${isActive ? 'ring-2 ring-blue-500 opacity-100' : 'opacity-50'}`;
           chip.innerText = tagObj.name;
-
-          chip.onmousedown = (e) => {
-            e.preventDefault();
-            if (card.tags.includes(tagObj.name)) card.tags = card.tags.filter(t => t !== tagObj.name);
-            else card.tags.push(tagObj.name);
-            renderPickerTags();
-          };
+          chip.onmousedown = (e) => { e.preventDefault(); if (card.tags.includes(tagObj.name)) card.tags = card.tags.filter(t => t !== tagObj.name); else card.tags.push(tagObj.name); renderPickerTags(); };
           picker.appendChild(chip);
         });
       };
-
       renderPickerTags();
-
       const ta = document.createElement('textarea');
-      ta.className = "card-textarea";
-      ta.value = card.text;
-
-      cardEl.innerHTML = '';
-      cardEl.append(picker, ta);
-
-      ta.focus();
-      ta.setSelectionRange(ta.value.length, ta.value.length);
+      ta.className = "card-textarea"; ta.value = card.text;
+      cardEl.innerHTML = ''; cardEl.append(ta, picker);
+      ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
       ta.style.height = ta.scrollHeight + 'px';
       ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
-
-      const exit = () => {
-        card.text = ta.value;
-        save();
-        renderBoard();
-      };
-
+      const exit = () => { card.text = ta.value; save(); renderBoard(); };
       ta.onblur = exit;
-      ta.onkeydown = (e) => {
-        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') ta.blur();
-      };
+      ta.onkeydown = (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') ta.blur(); };
     }
 
-    // --- SETTINGS ---
     function initSettingsColorPicker() {
-      const container = document.getElementById('tag-color-picker');
-      container.innerHTML = '';
+      const container = document.getElementById('tag-color-picker'); container.innerHTML = '';
       Object.keys(SWATCH_HEX).forEach(color => {
         const swatch = document.createElement('div');
         swatch.className = `color-swatch ${state.selectedTagColor === color ? 'active' : ''}`;
@@ -610,45 +545,31 @@
     }
 
     function renderSettingsTags() {
-      const list = document.getElementById('tag-list');
-      list.innerHTML = '';
+      const list = document.getElementById('tag-list'); list.innerHTML = '';
       state.availableTags.forEach(tag => {
-        const chip = document.createElement('div');
-        chip.className = `tag-chip flex items-center gap-2 ${TAG_COLORS[tag.color]}`;
+        const chip = document.createElement('div'); chip.className = `tag-chip flex items-center gap-2 ${TAG_COLORS[tag.color]}`;
         chip.innerHTML = `<span>${tag.name}</span><button class="hover:opacity-50"><i class="fa-solid fa-xmark text-[10px]"></i></button>`;
-        chip.querySelector('button').onclick = () => {
-          state.availableTags = state.availableTags.filter(t => t.name !== tag.name);
-          save();
-          renderSettingsTags();
-        };
+        chip.querySelector('button').onclick = () => { state.availableTags = state.availableTags.filter(t => t.name !== tag.name); save(); renderSettingsTags(); };
         list.appendChild(chip);
       });
     }
 
-    // --- EVENTS ---
     document.getElementById('add-card-btn').onclick = () => {
       state.columns['col-1'].cards.unshift({ text: "", tags: [] });
-      renderBoard();
-      const firstCard = document.getElementById('col-1').firstChild;
-      enterEditMode(firstCard, 'col-1', 0);
+      renderBoard(); const firstCard = document.getElementById('col-1').firstChild; enterEditMode(firstCard, 'col-1', 0);
+    };
+    document.getElementById('add-tag-btn').onclick = () => {
+      const input = document.getElementById('new-tag-input'), name = input.value.trim();
+      if (name && !state.availableTags.some(t => t.name === name)) { state.availableTags.push({ name, color: state.selectedTagColor }); input.value = ''; save(); renderSettingsTags(); }
     };
 
-    document.getElementById('add-tag-btn').onclick = () => {
-      const input = document.getElementById('new-tag-input');
-      const name = input.value.trim();
-      if (name && !state.availableTags.some(t => t.name === name)) {
-        state.availableTags.push({ name, color: state.selectedTagColor });
-        input.value = '';
-        save();
-        renderSettingsTags();
-      }
+    document.getElementById('cancel-delete').onclick = () => {
+      document.getElementById('delete-modal').classList.replace('flex', 'hidden');
     };
 
     document.getElementById('confirm-delete').onclick = () => {
       state.columns[cardToDeleteInfo.colId].cards.splice(cardToDeleteInfo.cardIndex, 1);
-      save();
-      renderBoard();
-      document.getElementById('delete-modal').classList.replace('hidden', 'flex');
+      save(); renderBoard(); document.getElementById('delete-modal').classList.replace('flex', 'hidden');
     };
 
     document.getElementById('theme-toggle').onclick = () => {
@@ -658,24 +579,24 @@
 
     document.getElementById('settings-btn').onclick = () => document.getElementById('settings-modal').classList.replace('hidden', 'flex');
     document.getElementById('close-settings').onclick = () => document.getElementById('settings-modal').classList.replace('flex', 'hidden');
-    document.getElementById('cancel-delete').onclick = () => document.getElementById('delete-modal').classList.replace('hidden', 'flex');
+
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.onclick = (e) => {
+        if (e.target === overlay) {
+          overlay.classList.replace('flex', 'hidden');
+        }
+      };
+    });
 
     document.getElementById('export-btn').onclick = () => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-      a.download = `kanban-${getBoardName()}.json`;
-      a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = `kanban-${getBoardName()}.json`; a.click();
     };
-
     document.getElementById('import-input').onchange = (e) => {
       const reader = new FileReader();
-      reader.onload = (event) => {
-        const data = JSON.parse(event.target.result);
-        if (data.app === APP_SIGNATURE) { state = data; save(); renderBoard(); }
-      };
+      reader.onload = (event) => { const data = JSON.parse(event.target.result); if (data.app === APP_SIGNATURE) { state = data; save(); renderBoard(); } };
       reader.readAsText(e.target.files[0]);
     };
-
     document.getElementById('reset-board-btn').onclick = () => { if (confirm("Reset everything?")) { localStorage.removeItem(STORAGE_KEY); location.reload(); } };
 
     if (localStorage.getItem('color-theme') === 'dark') document.documentElement.classList.add('dark');
