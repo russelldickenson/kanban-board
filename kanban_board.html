@@ -262,7 +262,7 @@
       </div>
       <button id="add-card-btn"
         class="w-9 h-9 flex items-center justify-center bg-[var(--brand-blue)] hover:bg-[var(--brand-blue-hover)] text-white rounded-lg shadow-sm transition-all duration-200"
-        aria-label="Add Card" title="New card">
+        aria-label="Add Card" title="New card (Cmd + .)">
         <i class="fa-solid fa-plus text-sm"></i>
       </button>
     </div>
@@ -548,9 +548,17 @@
       ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
       ta.style.height = ta.scrollHeight + 'px';
       ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+
       const exit = () => { card.text = ta.value; save(); renderBoard(); };
       ta.onblur = exit;
-      ta.onkeydown = (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') ta.blur(); };
+
+      // Card edit shortcut: Cmd/Ctrl + Enter exits
+      ta.onkeydown = (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+          e.preventDefault();
+          ta.blur();
+        }
+      };
     }
 
     function initSettingsColorPicker() {
@@ -576,14 +584,28 @@
     }
 
     // --- GLOBAL EVENTS ---
+    function addNewCard() {
+      state.columns['col-1'].cards.unshift({ text: "", tags: [] });
+      renderBoard();
+      const firstCard = document.getElementById('col-1').firstChild;
+      enterEditMode(firstCard, 'col-1', 0);
+    }
+
+    document.getElementById('add-card-btn').onclick = addNewCard;
+
+    // Global Shortcuts
+    window.addEventListener('keydown', (e) => {
+      const isMeta = e.metaKey || e.ctrlKey;
+      // Add Card: Cmd/Ctrl + .
+      if (isMeta && e.key === '.') {
+        e.preventDefault();
+        addNewCard();
+      }
+    });
+
     document.getElementById('search-input').oninput = (e) => {
       state.searchQuery = e.target.value.toLowerCase();
       renderBoard();
-    };
-
-    document.getElementById('add-card-btn').onclick = () => {
-      state.columns['col-1'].cards.unshift({ text: "", tags: [] });
-      renderBoard(); const firstCard = document.getElementById('col-1').firstChild; enterEditMode(firstCard, 'col-1', 0);
     };
 
     document.getElementById('add-tag-btn').onclick = () => {
