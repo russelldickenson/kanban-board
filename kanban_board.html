@@ -133,7 +133,6 @@
       color: #60a5fa;
     }
 
-    /* Fixed Checkbox Alignment */
     .task-checkbox {
       accent-color: var(--brand-blue);
       width: 14px;
@@ -225,6 +224,7 @@
 
   <header
     class="bg-white dark:bg-gray-900 shadow-md z-10 shrink-0 h-16 px-6 flex items-center relative justify-between">
+
     <div class="flex items-center gap-2">
       <button id="theme-toggle"
         class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 p-2 rounded-lg"
@@ -254,11 +254,18 @@
         Board</span>
     </div>
 
-    <button id="add-card-btn"
-      class="w-9 h-9 flex items-center justify-center bg-[var(--brand-blue)] hover:bg-[var(--brand-blue-hover)] text-white rounded-lg shadow-sm transition-all duration-200"
-      aria-label="Add Card" title="New card">
-      <i class="fa-solid fa-plus text-sm"></i>
-    </button>
+    <div class="flex items-center gap-4">
+      <div class="relative hidden sm:block">
+        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+        <input type="text" id="search-input" placeholder="Search..."
+          class="pl-9 pr-4 py-1.5 bg-gray-100 dark:bg-gray-800 border-none rounded-full text-sm focus:ring-2 focus:ring-[var(--brand-blue)] outline-none w-32 md:w-48 transition-all">
+      </div>
+      <button id="add-card-btn"
+        class="w-9 h-9 flex items-center justify-center bg-[var(--brand-blue)] hover:bg-[var(--brand-blue-hover)] text-white rounded-lg shadow-sm transition-all duration-200"
+        aria-label="Add Card" title="New card">
+        <i class="fa-solid fa-plus text-sm"></i>
+      </button>
+    </div>
   </header>
 
   <main class="flex-1 p-4 overflow-x-auto overflow-y-hidden">
@@ -345,7 +352,8 @@
         'col-4': { title: 'Done', cards: [], collapsed: false }
       },
       availableTags: [{ name: 'Urgent', color: 'red' }, { name: 'Review', color: 'purple' }],
-      selectedTagColor: 'blue'
+      selectedTagColor: 'blue',
+      searchQuery: ""
     };
 
     let draggedCardInfo = null;
@@ -397,7 +405,9 @@
             <span class="absolute right-3 text-[10px] bg-gray-200 dark:bg-gray-800 px-2 py-0.5 rounded-full count-badge">${col.cards.length}</span>
           </div>
           <div class="kanban-col flex-1 p-2 overflow-y-auto space-y-2" id="${colId}"></div>`;
+
         colDiv.querySelector('.toggle-btn').onclick = () => { col.collapsed = !col.collapsed; save(); renderBoard(); };
+
         colDiv.querySelector('.column-title').ondblclick = (e) => {
           const span = e.target;
           const input = document.createElement('input');
@@ -409,6 +419,7 @@
           input.onblur = finish;
           input.onkeydown = (ev) => { if (ev.key === 'Enter') finish(); };
         };
+
         const listDiv = colDiv.querySelector('.kanban-col');
         listDiv.ondragover = (e) => {
           e.preventDefault();
@@ -426,7 +437,17 @@
           targetCards.splice(newIndex, 0, movedCard);
           indicator.remove(); save(); renderBoard();
         };
-        col.cards.forEach((card, index) => listDiv.appendChild(createCardEl(card, colId, index)));
+
+        col.cards.forEach((card, index) => {
+          const query = state.searchQuery.trim();
+          const matchesText = card.text.toLowerCase().includes(query);
+          const matchesTags = card.tags.some(tag => tag.toLowerCase().includes(query.replace('#', '')));
+
+          if (!query || matchesText || matchesTags) {
+            listDiv.appendChild(createCardEl(card, colId, index));
+          }
+        });
+
         container.appendChild(colDiv);
       });
       document.getElementById('board-name-display').innerText = `${getBoardName().toUpperCase()} BOARD`;
@@ -554,10 +575,17 @@
       });
     }
 
+    // --- GLOBAL EVENTS ---
+    document.getElementById('search-input').oninput = (e) => {
+      state.searchQuery = e.target.value.toLowerCase();
+      renderBoard();
+    };
+
     document.getElementById('add-card-btn').onclick = () => {
       state.columns['col-1'].cards.unshift({ text: "", tags: [] });
       renderBoard(); const firstCard = document.getElementById('col-1').firstChild; enterEditMode(firstCard, 'col-1', 0);
     };
+
     document.getElementById('add-tag-btn').onclick = () => {
       const input = document.getElementById('new-tag-input'), name = input.value.trim();
       if (name && !state.availableTags.some(t => t.name === name)) { state.availableTags.push({ name, color: state.selectedTagColor }); input.value = ''; save(); renderSettingsTags(); }
@@ -569,7 +597,7 @@
 
     document.getElementById('confirm-delete').onclick = () => {
       state.columns[cardToDeleteInfo.colId].cards.splice(cardToDeleteInfo.cardIndex, 1);
-      save(); renderBoard(); document.getElementById('delete-modal').classList.replace('flex', 'hidden');
+      save(); renderBoard(); document.getElementById('delete-modal').classList.replace('hidden', 'flex');
     };
 
     document.getElementById('theme-toggle').onclick = () => {
@@ -581,11 +609,7 @@
     document.getElementById('close-settings').onclick = () => document.getElementById('settings-modal').classList.replace('flex', 'hidden');
 
     document.querySelectorAll('.modal-overlay').forEach(overlay => {
-      overlay.onclick = (e) => {
-        if (e.target === overlay) {
-          overlay.classList.replace('flex', 'hidden');
-        }
-      };
+      overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.replace('flex', 'hidden'); };
     });
 
     document.getElementById('export-btn').onclick = () => {
