@@ -273,8 +273,27 @@ document.getElementById('search-input').oninput = (e) => {
 };
 
 document.getElementById('add-tag-btn').onclick = () => {
-  const input = document.getElementById('new-tag-input'), name = input.value.trim();
-  if (name && !state.availableTags.some(t => t.name === name)) { state.availableTags.push({ name, color: state.selectedTagColor }); input.value = ''; save(); renderSettingsTags(); }
+  const input = document.getElementById('new-tag-input');
+  const name = input.value.trim();
+  if (!name) {
+    input.setCustomValidity('Tag name cannot be empty');
+    input.reportValidity();
+    return;
+  }
+  if (state.availableTags.some(t => t.name.toLowerCase() === name.toLowerCase())) {
+    input.setCustomValidity('This tag already exists');
+    input.reportValidity();
+    return;
+  }
+  input.setCustomValidity('');
+  state.availableTags.push({ name, color: state.selectedTagColor });
+  input.value = '';
+  save();
+  renderSettingsTags();
+};
+
+document.getElementById('new-tag-input').oninput = (e) => {
+  e.target.setCustomValidity('');
 };
 
 document.getElementById('cancel-delete').onclick = () => {
