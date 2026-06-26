@@ -16,6 +16,16 @@
   <script>
     tailwind.config = {
       darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'brand-blue': 'var(--brand-blue)',
+            'brand-blue-hover': 'var(--brand-blue-hover)',
+            'card-border-light': 'var(--card-border-light)',
+            'card-border-dark': 'var(--card-border-dark)',
+          }
+        }
+      }
     }
   </script>
 
@@ -29,24 +39,35 @@
       --card-border-dark: #3b82f6;
     }
 
-    .kanban-col::-webkit-scrollbar,
-    .tag-picker::-webkit-scrollbar {
-      width: 5px;
+    .kanban-col,
+    .tag-picker {
+      --scrollbar-thumb: #d1d5db;
+      --scrollbar-track: transparent;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      scrollbar-width: thin;
     }
 
-    .kanban-col::-webkit-scrollbar-track,
-    .tag-picker::-webkit-scrollbar-track {
-      background: transparent;
+    .dark .kanban-col,
+    .dark .tag-picker {
+      --scrollbar-thumb: #4b5563;
     }
 
-    .kanban-col::-webkit-scrollbar-thumb,
-    .tag-picker::-webkit-scrollbar-thumb {
-      background: #d1d5db;
-      border-radius: 10px;
-    }
+    @supports not (scrollbar-color: auto) {
+      .kanban-col::-webkit-scrollbar,
+      .tag-picker::-webkit-scrollbar {
+        width: 5px;
+      }
 
-    .dark .tag-picker::-webkit-scrollbar-thumb {
-      background: #4b5563;
+      .kanban-col::-webkit-scrollbar-track,
+      .tag-picker::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .kanban-col::-webkit-scrollbar-thumb,
+      .tag-picker::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 10px;
+      }
     }
 
     .card {
@@ -102,6 +123,13 @@
       overflow: hidden;
     }
 
+    .card-textarea:focus-visible,
+    .title-input:focus-visible {
+      outline: 2px solid var(--brand-blue);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
     .card-textarea {
       min-height: 80px;
     }
@@ -110,9 +138,9 @@
       text-align: center;
     }
 
-    .modal-overlay {
-      background-color: rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(2px);
+    dialog {
+      border: none;
+      outline: none;
     }
 
     .card-content ul {
@@ -146,7 +174,7 @@
     }
 
     .column-container {
-      transition: all 0.3s ease;
+      transition: flex 0.3s ease, min-width 0.3s ease;
       min-width: 50px;
     }
 
@@ -258,10 +286,10 @@
       <div class="relative hidden sm:block">
         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
         <input type="text" id="search-input" placeholder="Search..."
-          class="pl-9 pr-4 py-1.5 bg-gray-100 dark:bg-gray-800 border-none rounded-full text-sm focus:ring-2 focus:ring-[var(--brand-blue)] outline-none w-32 md:w-48 transition-all">
+          class="pl-9 pr-4 py-1.5 bg-gray-100 dark:bg-gray-800 border-none rounded-full text-sm focus:ring-2 focus:ring-brand-blue outline-none w-32 md:w-48 transition-all">
       </div>
       <button id="add-card-btn"
-        class="w-9 h-9 flex items-center justify-center bg-[var(--brand-blue)] hover:bg-[var(--brand-blue-hover)] text-white rounded-lg shadow-sm transition-all duration-200"
+        class="w-9 h-9 flex items-center justify-center bg-brand-blue hover:bg-brand-blue-hover text-white rounded-lg shadow-sm transition-all duration-200"
         aria-label="Add Card" title="New card (Cmd + .)">
         <i class="fa-solid fa-plus text-sm"></i>
       </button>
@@ -272,8 +300,8 @@
     <div class="flex h-full gap-4 min-w-[1000px]" id="board-container"></div>
   </main>
 
-  <div id="delete-modal" class="modal-overlay fixed inset-0 hidden items-center justify-center z-50">
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-80 modal-content">
+  <dialog id="delete-modal" class="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-80 modal-content border-none outline-none backdrop:bg-black/50 backdrop:backdrop-blur-sm">
+    <div class="p-6">
       <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-2">Delete Card?</h3>
       <p class="text-gray-600 dark:text-gray-400 text-sm mb-6">This action cannot be undone.</p>
       <div class="flex justify-end gap-3">
@@ -282,10 +310,10 @@
         <button id="confirm-delete" class="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-600">Delete</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
-  <div id="settings-modal" class="modal-overlay fixed inset-0 hidden items-center justify-center z-50">
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-96 max-h-[90vh] flex flex-col modal-content">
+  <dialog id="settings-modal" class="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-96 max-h-[90vh] modal-content border-none outline-none backdrop:bg-black/50 backdrop:backdrop-blur-sm">
+    <div class="p-6 flex flex-col max-h-[90vh]">
       <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4">Board Settings</h3>
       <div class="space-y-6 overflow-y-auto flex-1 pr-2">
         <div>
@@ -293,9 +321,9 @@
           <div class="flex flex-col gap-3 mb-3">
             <div class="flex gap-2">
               <input type="text" id="new-tag-input" placeholder="Tag name..."
-                class="flex-1 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded px-3 py-1 text-gray-800 dark:text-gray-100 outline-none focus:border-[var(--brand-blue)]">
+                class="flex-1 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded px-3 py-1 text-gray-800 dark:text-gray-100 outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue">
               <button id="add-tag-btn"
-                class="bg-[var(--brand-blue)] hover:bg-[var(--brand-blue-hover)] text-white rounded px-3 py-1 text-sm transition-colors">+</button>
+                class="bg-brand-blue hover:bg-brand-blue-hover text-white rounded px-3 py-1 text-sm transition-colors">+</button>
             </div>
             <div class="flex justify-between items-center px-1">
               <span class="text-[10px] text-gray-400 uppercase font-bold">Pick Color</span>
@@ -308,7 +336,7 @@
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Data Management</label>
           <div class="flex flex-col gap-2">
             <button id="export-btn"
-              class="w-full py-2 px-4 bg-[var(--brand-blue)] hover:bg-[var(--brand-blue-hover)] text-white rounded transition-colors flex items-center justify-center gap-2 text-sm">
+              class="w-full py-2 px-4 bg-brand-blue hover:bg-brand-blue-hover text-white rounded transition-colors flex items-center justify-center gap-2 text-sm">
               <i class="fa-solid fa-download"></i> Export to JSON
             </button>
             <label
@@ -331,7 +359,7 @@
           class="px-4 py-2 rounded bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600">Close</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <script>
     const TAG_COLORS = {
@@ -398,7 +426,7 @@
         colDiv.className = `column-container flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800 h-full ${col.collapsed ? 'collapsed' : ''}`;
         colDiv.innerHTML = `
           <div class="header-wrapper p-3 font-semibold text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-800 flex justify-center items-center relative">
-            <button class="toggle-btn absolute left-3 hover:text-[var(--brand-blue)] transition-colors">
+            <button class="toggle-btn absolute left-3 hover:text-brand-blue transition-colors">
               <i class="fa-solid ${col.collapsed ? 'fa-chevron-right' : 'fa-chevron-down'} text-[10px] toggle-icon"></i>
             </button>
             <span class="rotated-text cursor-pointer text-sm column-title">${col.title}</span>
@@ -479,7 +507,7 @@
       div.querySelector('.delete-btn').onclick = (e) => {
         e.stopPropagation();
         cardToDeleteInfo = { colId, cardIndex: index };
-        document.getElementById('delete-modal').classList.replace('hidden', 'flex');
+        document.getElementById('delete-modal').showModal();
       };
       div.onclick = (e) => { if (e.target.tagName !== 'INPUT') enterEditMode(div, colId, index); };
       return div;
@@ -614,12 +642,12 @@
     };
 
     document.getElementById('cancel-delete').onclick = () => {
-      document.getElementById('delete-modal').classList.replace('flex', 'hidden');
+      document.getElementById('delete-modal').close();
     };
 
     document.getElementById('confirm-delete').onclick = () => {
       state.columns[cardToDeleteInfo.colId].cards.splice(cardToDeleteInfo.cardIndex, 1);
-      save(); renderBoard(); document.getElementById('delete-modal').classList.replace('hidden', 'flex');
+      save(); renderBoard(); document.getElementById('delete-modal').close();
     };
 
     document.getElementById('theme-toggle').onclick = () => {
@@ -627,11 +655,13 @@
       localStorage.setItem('color-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
     };
 
-    document.getElementById('settings-btn').onclick = () => document.getElementById('settings-modal').classList.replace('hidden', 'flex');
-    document.getElementById('close-settings').onclick = () => document.getElementById('settings-modal').classList.replace('flex', 'hidden');
+    document.getElementById('settings-btn').onclick = () => document.getElementById('settings-modal').showModal();
+    document.getElementById('close-settings').onclick = () => document.getElementById('settings-modal').close();
 
-    document.querySelectorAll('.modal-overlay').forEach(overlay => {
-      overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.replace('flex', 'hidden'); };
+    document.querySelectorAll('dialog').forEach(dialog => {
+      dialog.onclick = (e) => {
+        if (e.target === dialog) dialog.close();
+      };
     });
 
     document.getElementById('export-btn').onclick = () => {
